@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import com.artemonre.onemoretodolist.core.designsystem.components.material.ListItemCard as MaterialListItemCard
 import com.artemonre.onemoretodolist.core.designsystem.theme.AppSpacing
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloListItemCard
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentListItemCard
 import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 
@@ -38,5 +39,6 @@ fun AppListItemCard(
     when (LocalUiStyle.current) {
         UiStyleOption.Material -> MaterialListItemCard(onClick, modifier, onLongClick, containerColor, customActions, content)
         UiStyleOption.Holo -> HoloListItemCard(onClick, modifier, onLongClick, containerColor, accent, customActions, content)
+        UiStyleOption.Parchment -> ParchmentListItemCard(onClick, modifier, onLongClick, containerColor, customActions, content)
     }
 }

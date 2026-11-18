@@ -22,8 +22,8 @@ fun AppSuggestionChip(
     modifier: Modifier = Modifier
 ) {
     when (LocalUiStyle.current) {
-        // No Holo suggestion chip yet - fall back to Material.
-        UiStyleOption.Material, UiStyleOption.Holo -> MaterialSuggestionChip(
+        // No Holo or Parchment suggestion chip yet - fall back to Material.
+        UiStyleOption.Material, UiStyleOption.Holo, UiStyleOption.Parchment -> MaterialSuggestionChip(
             onClick = onClick,
             label = { Text(text) },
             modifier = modifier,

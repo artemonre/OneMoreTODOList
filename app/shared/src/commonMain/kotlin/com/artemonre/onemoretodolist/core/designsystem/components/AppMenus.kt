@@ -5,6 +5,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentDropdownMenu
 import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 
@@ -20,6 +21,7 @@ fun AppDropdownMenu(
         // No Holo menu yet - fall back to Material.
         UiStyleOption.Material, UiStyleOption.Holo ->
             DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest, modifier = modifier, content = content)
+        UiStyleOption.Parchment -> ParchmentDropdownMenu(expanded, onDismissRequest, modifier, content)
     }
 }
 
@@ -32,8 +34,8 @@ fun AppDropdownMenuItem(
     trailingIcon: (@Composable () -> Unit)? = null
 ) {
     when (LocalUiStyle.current) {
-        // No Holo menu yet - fall back to Material.
-        UiStyleOption.Material, UiStyleOption.Holo ->
+        // No Holo or Parchment menu yet - fall back to Material.
+        UiStyleOption.Material, UiStyleOption.Holo, UiStyleOption.Parchment ->
             DropdownMenuItem(text = text, onClick = onClick, modifier = modifier, trailingIcon = trailingIcon)
     }
 }

@@ -76,6 +76,7 @@ import onemoretodolist.app.shared.generated.resources.settings_todos
 import onemoretodolist.app.shared.generated.resources.settings_ui_style
 import onemoretodolist.app.shared.generated.resources.settings_ui_style_material
 import onemoretodolist.app.shared.generated.resources.settings_ui_style_holo
+import onemoretodolist.app.shared.generated.resources.settings_ui_style_parchment
 import onemoretodolist.app.shared.generated.resources.settings_update
 import onemoretodolist.app.shared.generated.resources.settings_update_available
 import org.jetbrains.compose.resources.StringResource
@@ -375,6 +376,7 @@ private fun FontOption.displayName(): StringResource = when (this) {
 private fun UiStyleOption.displayName(): StringResource = when (this) {
     UiStyleOption.Material -> Res.string.settings_ui_style_material
     UiStyleOption.Holo -> Res.string.settings_ui_style_holo
+    UiStyleOption.Parchment -> Res.string.settings_ui_style_parchment
 }
 
 @Preview

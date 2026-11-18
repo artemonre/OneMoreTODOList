@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -28,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloTagButton
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloTagChip
 import com.artemonre.onemoretodolist.core.designsystem.theme.AppSpacing
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentTagButton
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentTagChip
 import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 
@@ -74,6 +77,15 @@ fun AppTagChip(
             trailingIcon = trailingIcon,
             trailingIconDescription = trailingIconDescription
         )
+        UiStyleOption.Parchment -> ParchmentTagChip(
+            text = text,
+            containerColor = containerColor,
+            contentColor = contentColor,
+            modifier = modifier,
+            onClick = onClick,
+            trailingIcon = trailingIcon,
+            trailingIconDescription = trailingIconDescription
+        )
     }
 }
 
@@ -101,6 +113,7 @@ fun AppTagButton(
             Text(text = text, maxLines = 1)
         }
         UiStyleOption.Holo -> HoloTagButton(text = text, onClick = onClick, modifier = modifier, leadingIcon = leadingIcon)
+        UiStyleOption.Parchment -> ParchmentTagButton(text = text, onClick = onClick, modifier = modifier, leadingIcon = leadingIcon)
     }
 }
 
@@ -108,7 +121,8 @@ fun AppTagButton(
  * The shared frame of tag chips and tag buttons: a small rounded label with optional icons on
  * either side. When [onClick] is set the whole label is one button: 32dp tall with [label] in
  * `labelLarge` and 16dp icons, inside a 48dp touch area. Otherwise it's a 24dp `labelSmall` label.
- * [label] picks up the text style and [contentColor] from here.
+ * [label] picks up the text style and [contentColor] from here. [shape] is a style's own corners;
+ * [borderModifier] draws a border [border] can't express (e.g. a dashed one).
  */
 @Composable
 internal fun TagChipLayout(
@@ -121,9 +135,10 @@ internal fun TagChipLayout(
     leadingIconColor: Color = contentColor,
     trailingIcon: ImageVector? = null,
     trailingIconDescription: String? = null,
+    shape: Shape = MaterialTheme.shapes.small,
+    borderModifier: Modifier = Modifier,
     label: @Composable () -> Unit
 ) {
-    val shape = MaterialTheme.shapes.small
     val tappable = onClick != null
     val iconSize = if (tappable) TAPPABLE_TAG_ICON_SIZE else TAG_ICON_SIZE
     val textStyle = if (tappable) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall
@@ -133,6 +148,7 @@ internal fun TagChipLayout(
             .clip(shape)
             .background(containerColor)
             .then(if (border != null) Modifier.border(border, shape) else Modifier)
+            .then(borderModifier)
             .then(
                 if (onClick != null) {
                     Modifier

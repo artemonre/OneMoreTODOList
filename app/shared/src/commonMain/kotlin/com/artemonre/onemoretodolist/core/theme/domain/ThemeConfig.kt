@@ -20,7 +20,7 @@ enum class ThemeMode { System, Light, Dark }
 // Holo is the soft, outlined look with folded card corners and stat tiles
 // (designsystem/components/holo). Every style takes its colors from the current palette.
 // A stored value that's no longer here (the retired Paper style) falls back to Material when read.
-enum class UiStyleOption { Material, Holo }
+enum class UiStyleOption { Material, Holo, Parchment }
 
 enum class ColorPaletteOption { Default, Slate, MaterialPaletteGreen, MaterialPaletteYellow }
 

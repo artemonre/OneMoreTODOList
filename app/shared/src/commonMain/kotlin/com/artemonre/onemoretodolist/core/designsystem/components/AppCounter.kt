@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloCounter
 import com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialCounter
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentCounter
 import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 
@@ -27,6 +28,9 @@ fun AppCounter(
             value, onDecrease, onIncrease, decreaseDescription, increaseDescription, modifier, decreaseEnabled, increaseEnabled
         )
         UiStyleOption.Holo -> HoloCounter(
+            value, onDecrease, onIncrease, decreaseDescription, increaseDescription, modifier, decreaseEnabled, increaseEnabled
+        )
+        UiStyleOption.Parchment -> ParchmentCounter(
             value, onDecrease, onIncrease, decreaseDescription, increaseDescription, modifier, decreaseEnabled, increaseEnabled
         )
     }

@@ -9,6 +9,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloAlertDialog
 import com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialAlertDialog
 import com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialAlertDialogDefaults
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentAlertDialog
 import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 
@@ -45,6 +46,11 @@ fun AppAlertDialog(
             onDismissRequest, confirmButton, modifier, dismissButton, icon, title, text, contentPadding,
             buttonsTopSpacing, topDecoration, topDecorationOverhang, bottomDecoration, bottomDecorationHeight, properties,
             foldedCorner, accent
+        )
+        UiStyleOption.Parchment -> ParchmentAlertDialog(
+            onDismissRequest, confirmButton, modifier, dismissButton, icon, title, text, contentPadding,
+            buttonsTopSpacing, topDecoration, topDecorationOverhang, bottomDecoration, bottomDecorationHeight, properties,
+            accent
         )
     }
 }

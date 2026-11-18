@@ -60,6 +60,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
@@ -145,6 +147,7 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 import com.artemonre.onemoretodolist.core.designsystem.components.AppDropdownMenu
 import com.artemonre.onemoretodolist.core.designsystem.components.AppDropdownMenuItem
 import com.artemonre.onemoretodolist.core.designsystem.components.AppIconButton
+import com.artemonre.onemoretodolist.core.designsystem.components.AppListItemDivider
 import com.artemonre.onemoretodolist.core.designsystem.components.AppSnackbarHost
 
 private const val SCROLL_TO_TOP_THRESHOLD = 10
@@ -489,6 +492,8 @@ fun TodoListScreen(
                 }
             }
 
+            // Closes the list in styles that mark its end (see AppListItemDivider).
+            val lastTodoKey = listEntries.lastOrNull { it is ListEntry.Todo }?.key
             val todoRow: @Composable LazyItemScope.(TodoItemUi) -> Unit = { item ->
                 ReorderableItem(reorderableListState, key = item.id) { isDragging ->
                     val rotation by animateFloatAsState(if (isDragging) DRAG_ROTATION_DEGREES else 0f)
@@ -511,35 +516,40 @@ fun TodoListScreen(
                                 base
                             }
                         }
-                    SwipeableTodoRow(
-                        item = item,
-                        cloudSegment = cloudSegments[item.id],
-                        modifier = rowModifier,
-                        // TalkBack's stand-in for dragging, offered exactly when dragging is.
-                        moveActions = if (state.isReorderEnabled) {
-                            moveAccessibilityActions(item.id, state.items.map { it.id }) { orderedIds ->
-                                onAction(TodoListAction.OnReorder(orderedIds))
+                    Column(modifier = rowModifier) {
+                        SwipeableTodoRow(
+                            item = item,
+                            cloudSegment = cloudSegments[item.id],
+                            // TalkBack's stand-in for dragging, offered exactly when dragging is.
+                            moveActions = if (state.isReorderEnabled) {
+                                moveAccessibilityActions(item.id, state.items.map { it.id }) { orderedIds ->
+                                    onAction(TodoListAction.OnReorder(orderedIds))
+                                }
+                            } else {
+                                emptyList()
+                            },
+                            swipeEnabled = !isDragging,
+                            onToggleDone = { onAction(TodoListAction.OnToggleDone(item.id)) },
+                            onEditClick = { onAction(TodoListAction.OnEditTodoClick(item.id)) },
+                            onDeleteClick = { onAction(TodoListAction.OnDeleteTodo(item.id)) },
+                            onItemClick = {
+                                detailItemId = item.id
+                                onAction(TodoListAction.OnTodoDetailsOpened)
+                            },
+                            onShareSwipe = { shareItem = item },
+                            // Only where long-press would otherwise do nothing - when reorder is on,
+                            // the drag handle above owns long-press.
+                            onLongClick = if (state.filter == TodoListFilter.Active && !state.isReorderEnabled) {
+                                { onAction(TodoListAction.OnReorderUnavailable) }
+                            } else {
+                                null
                             }
-                        } else {
-                            emptyList()
-                        },
-                        swipeEnabled = !isDragging,
-                        onToggleDone = { onAction(TodoListAction.OnToggleDone(item.id)) },
-                        onEditClick = { onAction(TodoListAction.OnEditTodoClick(item.id)) },
-                        onDeleteClick = { onAction(TodoListAction.OnDeleteTodo(item.id)) },
-                        onItemClick = {
-                            detailItemId = item.id
-                            onAction(TodoListAction.OnTodoDetailsOpened)
-                        },
-                        onShareSwipe = { shareItem = item },
-                        // Only where long-press would otherwise do nothing - when reorder is on,
-                        // the drag handle above owns long-press.
-                        onLongClick = if (state.filter == TodoListFilter.Active && !state.isReorderEnabled) {
-                            { onAction(TodoListAction.OnReorderUnavailable) }
-                        } else {
-                            null
-                        }
-                    )
+                        )
+                        AppListItemDivider(
+                            isLast = item.id == lastTodoKey,
+                            modifier = Modifier.padding(horizontal = AppSpacing.s)
+                        )
+                    }
                 }
             }
 
@@ -831,6 +841,17 @@ private fun SwipeableTodoRow(
         Row(
             modifier = Modifier
                 .matchParentSize()
+                // Only the strip the card has slid off shows - a style whose card has no background
+                // (Parchment) would otherwise show the actions through it. Opaque cards cover the
+                // rest anyway.
+                .drawWithContent {
+                    val offset = swipeState.requireOffset()
+                    val cardInset = AppSpacing.s.toPx()
+                    when {
+                        offset < 0f -> clipRect(left = size.width - cardInset + offset) { this@drawWithContent.drawContent() }
+                        offset > 0f -> clipRect(right = cardInset + offset) { this@drawWithContent.drawContent() }
+                    }
+                }
                 .padding(horizontal = AppSpacing.s)
                 .background(MaterialTheme.colorScheme.surfaceVariant, appListItemCardShape())
                 // Hidden under the card until swiped open - TalkBack would otherwise stop on them
