@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.artemonre.onemoretodolist.core.designsystem.components.TagChipLayout
 import com.artemonre.onemoretodolist.core.designsystem.components.material.ChipGroupLayout
@@ -210,8 +211,8 @@ fun <T> ParchmentChipGroup(
 }
 
 /**
- * The frame of Parchment's buttons: a square-cut rectangle at least 40dp tall (in a 48dp touch
- * area).
+ * The frame of Parchment's buttons: a square-cut rectangle at least [minHeight] tall (in a 48dp
+ * touch area).
  */
 @Composable
 private fun ParchmentButtonFrame(
@@ -222,6 +223,7 @@ private fun ParchmentButtonFrame(
     contentColor: Color,
     border: BorderStroke?,
     contentPadding: PaddingValues,
+    minHeight: Dp = BUTTON_MIN_HEIGHT,
     content: @Composable RowScope.() -> Unit
 ) {
     Row(
@@ -231,7 +233,7 @@ private fun ParchmentButtonFrame(
             .background(containerColor)
             .then(if (border != null) Modifier.border(border, ParchmentShape) else Modifier)
             .clickable(enabled = enabled, onClick = onClick, role = Role.Button)
-            .defaultMinSize(minHeight = BUTTON_MIN_HEIGHT)
+            .defaultMinSize(minHeight = minHeight)
             .padding(contentPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
@@ -291,7 +293,10 @@ fun ParchmentTextButton(
     )
 }
 
-/** A Parchment secondary, filled button: a square-cut rectangle in Material3's filled-tonal colors. */
+/**
+ * A Parchment secondary, filled button: a square-cut rectangle in Material3's filled-tonal colors,
+ * as short as a [ParchmentTab] - it often sits beside a row of them (like the list's sort button).
+ */
 @Composable
 fun ParchmentTonalButton(
     onClick: () -> Unit,
@@ -308,6 +313,7 @@ fun ParchmentTonalButton(
         contentColor = colors.contentColor,
         border = null,
         contentPadding = contentPadding,
+        minHeight = TAB_HEIGHT,
         content = content
     )
 }
