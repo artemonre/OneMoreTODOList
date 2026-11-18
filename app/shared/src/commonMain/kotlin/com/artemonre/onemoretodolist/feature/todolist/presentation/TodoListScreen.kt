@@ -148,6 +148,7 @@ import com.artemonre.onemoretodolist.core.designsystem.components.AppDropdownMen
 import com.artemonre.onemoretodolist.core.designsystem.components.AppDropdownMenuItem
 import com.artemonre.onemoretodolist.core.designsystem.components.AppIconButton
 import com.artemonre.onemoretodolist.core.designsystem.components.AppListItemDivider
+import com.artemonre.onemoretodolist.core.designsystem.components.appListItemCardInset
 import com.artemonre.onemoretodolist.core.designsystem.components.AppSnackbarHost
 
 private const val SCROLL_TO_TOP_THRESHOLD = 10
@@ -837,6 +838,7 @@ private fun SwipeableTodoRow(
         }
     }
 
+    val cardInset = appListItemCardInset()
     Box(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -846,13 +848,13 @@ private fun SwipeableTodoRow(
                 // rest anyway.
                 .drawWithContent {
                     val offset = swipeState.requireOffset()
-                    val cardInset = AppSpacing.s.toPx()
+                    val insetPx = cardInset.toPx()
                     when {
-                        offset < 0f -> clipRect(left = size.width - cardInset + offset) { this@drawWithContent.drawContent() }
-                        offset > 0f -> clipRect(right = cardInset + offset) { this@drawWithContent.drawContent() }
+                        offset < 0f -> clipRect(left = size.width - insetPx + offset) { this@drawWithContent.drawContent() }
+                        offset > 0f -> clipRect(right = insetPx + offset) { this@drawWithContent.drawContent() }
                     }
                 }
-                .padding(horizontal = AppSpacing.s)
+                .padding(horizontal = cardInset)
                 .background(MaterialTheme.colorScheme.surfaceVariant, appListItemCardShape())
                 // Hidden under the card until swiped open - TalkBack would otherwise stop on them
                 // with no word of which todo they belong to. The card's own actions cover them.
@@ -906,7 +908,7 @@ private fun SwipeableTodoRow(
                 CustomAccessibilityAction(stringResource(Res.string.share_title)) { onShareSwipe(); true }
             ) + moveActions,
             modifier = Modifier
-                .padding(horizontal = AppSpacing.s)
+                .padding(horizontal = cardInset)
                 .offset { IntOffset(x = swipeState.requireOffset().roundToInt(), y = 0) }
                 .anchoredDraggable(
                     state = swipeState,

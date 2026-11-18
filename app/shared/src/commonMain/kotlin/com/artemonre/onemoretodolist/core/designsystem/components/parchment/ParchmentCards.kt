@@ -15,7 +15,6 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -23,6 +22,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.artemonre.onemoretodolist.core.designsystem.components.AppListItemCardContentPadding
+import com.artemonre.onemoretodolist.core.designsystem.components.appListItemCardHorizontalContentPadding
 import com.artemonre.onemoretodolist.core.designsystem.theme.AppSpacing
 import com.artemonre.onemoretodolist.core.designsystem.theme.AppTheme
 import com.artemonre.onemoretodolist.core.theme.domain.ThemeConfig
@@ -31,8 +31,10 @@ import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 
 /**
  * A Parchment list row: written straight on the surface, with no card behind it - unless the
- * caller picks a [containerColor] (e.g. to draw attention to one row), which fills it on
- * square-cut corners. Rows are separated by
+ * caller picks a [containerColor] (e.g. to draw attention to one row), which fills it as a plain
+ * rectangle. Placed edge to edge (see
+ * [com.artemonre.onemoretodolist.core.designsystem.components.appListItemCardInset]), so that fill
+ * spans the whole width; the content keeps the other styles' distance from the edges. Rows are separated by
  * [com.artemonre.onemoretodolist.core.designsystem.components.AppListItemDivider] rather than by
  * a card edge.
  */
@@ -47,11 +49,10 @@ fun ParchmentListItemCard(
 ) {
     Box(
         modifier = modifier
-            .clip(ParchmentShape)
             .then(if (containerColor != null) Modifier.background(containerColor) else Modifier)
             .combinedClickable(onLongClick = onLongClick, onClick = onClick)
             .semantics { this.customActions = customActions }
-            .padding(AppListItemCardContentPadding)
+            .padding(horizontal = appListItemCardHorizontalContentPadding(), vertical = AppListItemCardContentPadding)
     ) {
         if (containerColor != null) {
             // contentColorFor has no match for colors outside the scheme - fall back to onSurface.
@@ -67,7 +68,8 @@ fun ParchmentListItemCard(
 
 /**
  * A static Parchment card for grouping non-interactive [content]: no background of its own -
- * the content is written on the surface and closed by a hairline rule beneath it.
+ * the content is written on the surface and closed by a hairline rule beneath it. With no edge
+ * to keep clear of, the content runs to the card's sides - only the gap above the rule remains.
  */
 @Composable
 fun ParchmentCard(
@@ -75,7 +77,7 @@ fun ParchmentCard(
     content: @Composable () -> Unit
 ) {
     Column(modifier = modifier) {
-        Box(modifier = Modifier.fillMaxWidth().padding(AppSpacing.s)) {
+        Box(modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.s)) {
             content()
         }
         HorizontalDivider(thickness = ParchmentDefaults.HairlineWidth, color = MaterialTheme.colorScheme.outlineVariant)

@@ -94,9 +94,15 @@ data class CloudSegment(val cloudIndex: Int, val segment: Int)
 // Rendered once into a bitmap per card size/segment (drawWithCache), so scrolling only blits an
 // image instead of re-rasterizing the stroked arcs every frame. Relies on the caller's clip (a
 // Card's shape) to crop it.
-fun Modifier.cloudTexture(cloudSegment: CloudSegment, color: Color, bleed: Dp = 0.dp): Modifier = drawWithCache {
+fun Modifier.cloudTexture(
+    cloudSegment: CloudSegment,
+    color: Color,
+    bleed: Dp = 0.dp,
+    horizontalBleed: Dp = bleed
+): Modifier = drawWithCache {
     val bleedPx = bleed.toPx()
-    val cardWidth = size.width + 2 * bleedPx
+    val horizontalBleedPx = horizontalBleed.toPx()
+    val cardWidth = size.width + 2 * horizontalBleedPx
     val cardHeight = size.height + 2 * bleedPx
     val bitmapWidth = ceil(cardWidth).toInt()
     val bitmapHeight = ceil(cardHeight).toInt()
@@ -166,7 +172,7 @@ fun Modifier.cloudTexture(cloudSegment: CloudSegment, color: Color, bleed: Dp = 
     }
 
     onDrawBehind {
-        drawImage(bitmap, topLeft = Offset(-bleedPx, -bleedPx))
+        drawImage(bitmap, topLeft = Offset(-horizontalBleedPx, -bleedPx))
     }
 }
 

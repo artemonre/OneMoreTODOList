@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -45,6 +46,7 @@ import com.artemonre.onemoretodolist.core.theme.domain.ColorPaletteOption
 import com.artemonre.onemoretodolist.core.theme.domain.FontOption
 import com.artemonre.onemoretodolist.core.theme.domain.ThemeConfig
 import com.artemonre.onemoretodolist.core.theme.domain.ThemeMode
+import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 import com.artemonre.onemoretodolist.feature.backup.presentation.DriveBackupController
 import com.artemonre.onemoretodolist.feature.backup.presentation.FileAutoBackupController
@@ -95,8 +97,14 @@ private val AVAILABLE_PALETTES = listOf(
 )
 
 // Extra inner padding for settings sections on top of the card's own 8dp - together one spacing
-// step up (12dp), since these hold several rows of controls. Shared with SettingsBackupCard.
-internal val SETTINGS_CARD_CONTENT_PADDING = AppSpacing.xs
+// step up (12dp), since these hold several rows of controls. Parchment's cards are only a rule
+// under the text, so there the text keeps no distance from the card's sides at all. Shared with
+// SettingsBackupCard.
+@Composable
+internal fun settingsCardContentPadding(): PaddingValues = when (LocalUiStyle.current) {
+    UiStyleOption.Material, UiStyleOption.Holo -> PaddingValues(AppSpacing.xs)
+    UiStyleOption.Parchment -> PaddingValues(vertical = AppSpacing.xs)
+}
 
 // UI-only grouping for the Palette card's tabs - the persisted state is just ThemeConfig's
 // useDynamicColor flag; this enum exists only to drive AppSegmentedControl.
@@ -151,7 +159,7 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(AppSpacing.l)
     ) {
         AppCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(SETTINGS_CARD_CONTENT_PADDING)) {
+            Column(modifier = Modifier.padding(settingsCardContentPadding())) {
                 AppSectionTitle(
                     title = stringResource(Res.string.settings_theme),
                     number = SettingsSection.Theme.number
@@ -168,7 +176,7 @@ fun SettingsScreen(
             }
         }
         AppCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(SETTINGS_CARD_CONTENT_PADDING)) {
+            Column(modifier = Modifier.padding(settingsCardContentPadding())) {
                 AppSectionTitle(
                     title = stringResource(Res.string.settings_colors),
                     number = SettingsSection.Colors.number
@@ -220,7 +228,7 @@ fun SettingsScreen(
             }
         }
         AppCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(SETTINGS_CARD_CONTENT_PADDING)) {
+            Column(modifier = Modifier.padding(settingsCardContentPadding())) {
                 AppSectionTitle(
                     title = stringResource(Res.string.settings_font),
                     number = SettingsSection.Font.number
@@ -235,7 +243,7 @@ fun SettingsScreen(
             }
         }
         AppCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(SETTINGS_CARD_CONTENT_PADDING)) {
+            Column(modifier = Modifier.padding(settingsCardContentPadding())) {
                 AppSectionTitle(
                     title = stringResource(Res.string.settings_ui_style),
                     number = SettingsSection.UiStyle.number
@@ -250,7 +258,7 @@ fun SettingsScreen(
             }
         }
         AppCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(SETTINGS_CARD_CONTENT_PADDING)) {
+            Column(modifier = Modifier.padding(settingsCardContentPadding())) {
                 AppSectionTitle(
                     title = stringResource(Res.string.settings_todos),
                     number = SettingsSection.Todos.number
@@ -287,7 +295,7 @@ fun SettingsScreen(
             fileAutoBackup = fileAutoBackup
         )
         AppCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(SETTINGS_CARD_CONTENT_PADDING)) {
+            Column(modifier = Modifier.padding(settingsCardContentPadding())) {
                 AppSectionTitle(
                     title = stringResource(Res.string.settings_support),
                     number = SettingsSection.Support.number
@@ -322,7 +330,7 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(SETTINGS_CARD_CONTENT_PADDING),
+                        .padding(settingsCardContentPadding()),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {

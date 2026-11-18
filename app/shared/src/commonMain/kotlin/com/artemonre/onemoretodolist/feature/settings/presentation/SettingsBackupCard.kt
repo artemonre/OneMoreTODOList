@@ -101,7 +101,7 @@ internal fun SettingsBackupCard(
         mutableStateOf(if (driveBackup != null) BackupTab.GoogleDrive else BackupTab.File)
     }
     AppCard(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(SETTINGS_CARD_CONTENT_PADDING)) {
+        Column(modifier = Modifier.padding(settingsCardContentPadding())) {
             AppSectionTitle(
                 title = stringResource(Res.string.settings_backup),
                 number = sectionNumber
