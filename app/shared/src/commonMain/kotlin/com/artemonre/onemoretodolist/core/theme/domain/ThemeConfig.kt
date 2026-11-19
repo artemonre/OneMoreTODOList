@@ -22,7 +22,7 @@ enum class ThemeMode { System, Light, Dark }
 // A stored value that's no longer here (the retired Paper style) falls back to Material when read.
 enum class UiStyleOption { Material, Holo, Parchment }
 
-enum class ColorPaletteOption { Default, Slate, MaterialPaletteGreen, MaterialPaletteYellow }
+enum class ColorPaletteOption { Default, Slate, MaterialPaletteGreen, MaterialPaletteYellow, Parchment }
 
 enum class IconSetOption { Default, Rounded }
 

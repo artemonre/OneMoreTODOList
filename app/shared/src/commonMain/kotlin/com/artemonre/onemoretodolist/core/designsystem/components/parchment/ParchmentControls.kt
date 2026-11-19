@@ -319,10 +319,12 @@ fun ParchmentTonalButton(
 }
 
 /**
- * A Parchment tag label: a rubric `# NAME`, in the same colors as Material's tag, on
- * square-cut corners. TalkBack reads [text] as given, without the glyph. [onClick],
- * [trailingIcon] and [trailingIconDescription] work as in
- * [com.artemonre.onemoretodolist.core.designsystem.components.AppTagChip].
+ * A Parchment tag: on a list row, a rubric written on the page - `# NAME`, no chip behind it, the
+ * name in the tag's own color ([containerColor]) and the `#` muted. Tappable (with [onClick], e.g.
+ * in the form with a remove cross as [trailingIcon], described by [trailingIconDescription]) it
+ * is a square-cut chip filled with the tag's colors, as in
+ * [com.artemonre.onemoretodolist.core.designsystem.components.AppTagChip]. TalkBack reads [text]
+ * as given, without the glyph.
  */
 @Composable
 fun ParchmentTagChip(
@@ -334,6 +336,10 @@ fun ParchmentTagChip(
     trailingIcon: ImageVector? = null,
     trailingIconDescription: String? = null
 ) {
+    if (onClick == null) {
+        ParchmentRubric(text = text, color = containerColor, modifier = modifier)
+        return
+    }
     TagChipLayout(
         containerColor = containerColor,
         contentColor = contentColor,
@@ -391,7 +397,42 @@ private fun Modifier.parchmentDashedOutline(color: Color): Modifier = drawBehind
     }
 }
 
-// The glyph is only drawn; TalkBack gets [text] as written.
+// A read-only tag, written in [color] straight on the page: `# NAME`, in capitals, letter-spaced,
+// the glyph muted - on a patch of page when the row is highlighted. The glyph and capitals are only drawn; TalkBack gets [text] as written.
+@Composable
+private fun ParchmentRubric(text: String, color: Color, modifier: Modifier = Modifier) {
+    val style = MaterialTheme.typography.labelMedium.copy(letterSpacing = ParchmentDefaults.TitleLetterSpacing)
+    // On a highlighted row, a patch of the page behind the rubric keeps its color readable.
+    val backing = if (LocalParchmentRowHighlighted.current) {
+        Modifier
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = ParchmentDefaults.TAG_BACKING_ALPHA), ParchmentShape)
+            .padding(horizontal = AppSpacing.xs)
+    } else {
+        Modifier
+    }
+    Row(
+        modifier = modifier
+            .clearAndSetSemantics { contentDescription = text }
+            .then(backing),
+        horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)
+    ) {
+        Text(
+            text = ParchmentDefaults.TAG_GLYPH,
+            style = style,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = ParchmentDefaults.TAG_GLYPH_ALPHA)
+        )
+        Text(
+            text = text.uppercase(),
+            style = style,
+            color = color,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+// In capitals. The glyph and capitals are only drawn; TalkBack gets [text] as written.
 @Composable
 private fun ParchmentTagLabel(glyph: String?, text: String) {
     Row(
@@ -399,7 +440,7 @@ private fun ParchmentTagLabel(glyph: String?, text: String) {
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)
     ) {
         if (glyph != null) Text(text = glyph)
-        Text(text = text, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text = text.uppercase(), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

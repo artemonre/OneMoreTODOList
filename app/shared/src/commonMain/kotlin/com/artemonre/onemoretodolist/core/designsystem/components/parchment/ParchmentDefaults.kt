@@ -24,6 +24,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.artemonre.onemoretodolist.core.designsystem.theme.LocalColorPalette
+import com.artemonre.onemoretodolist.core.designsystem.theme.toColorPalette
 import onemoretodolist.app.shared.generated.resources.Res
 import onemoretodolist.app.shared.generated.resources.cinzel_bold
 import onemoretodolist.app.shared.generated.resources.cinzel_regular
@@ -48,7 +50,12 @@ internal object ParchmentDefaults {
     val ReticleArm = 12.dp
     val ReticleInset = 4.dp
     val DashLength = 4.dp
-    val SealRingInset = 4.dp
+    // The seal's pressed stamp, this far in from its edge, and the width of the stamp's rim.
+    val SealStampInset = 12.dp
+    val SealRimWidth = 2.dp
+    // The navigation bar's stitch along its top edge.
+    val StitchWidth = 1.dp
+    val StitchInset = 2.dp
     val SealElevation = 8.dp
     val TitleLetterSpacing = 1.sp
 
@@ -59,9 +66,26 @@ internal object ParchmentDefaults {
     // Closes a list, in place of the diamond under its last row.
     const val END_FLEURON = "❧"
 
-    // The wax seal's embossed rim, over the FAB's own content color.
-    const val SEAL_RIM_ALPHA = 0.4f
-    const val SEAL_EDGE_ALPHA = 0.2f
+    // The wax seal's relief: shading in the scrim color, light in the FAB's own content color.
+    const val SEAL_SHADE_ALPHA = 0.4f
+    const val SEAL_STAMP_ALPHA = 0.12f
+    const val SEAL_LIGHT_ALPHA = 0.24f
+
+    // The seal's rocking on a tap: its widest swing, how long it takes to settle, and the
+    // graphics layer's camera distance (times density) - Compose's default, so the tilt shows
+    // clearly in perspective.
+    const val SEAL_SHAKE_DEGREES = 32f
+    const val SEAL_SHAKE_MILLIS = 900
+    const val SEAL_CAMERA_DISTANCE = 8f
+
+    // The stitch, toned down so the gold reads as thread rather than a bright rule.
+    const val STITCH_ALPHA = 0.5f
+
+    // A read-only tag's `#`, muted against its name.
+    const val TAG_GLYPH_ALPHA = 0.6f
+    // The patch of page behind a tag on a highlighted row: enough to read the tag, letting a
+    // little of the highlight show through.
+    const val TAG_BACKING_ALPHA = 0.8f
 }
 
 internal val ParchmentShape = RoundedCornerShape(ParchmentDefaults.CornerRadius)
@@ -85,6 +109,18 @@ internal fun parchmentTitleStyle(base: TextStyle): TextStyle = base.copy(
     fontWeight = FontWeight.Bold,
     letterSpacing = ParchmentDefaults.TitleLetterSpacing
 )
+
+/**
+ * Draws [content] in the current palette's dark colors, whatever the theme mode - for Parchment's
+ * chrome (the walnut dock and the wax seal on it), which stays dark on a light page. Still the
+ * palette's own Material roles, just from its night side. Under dynamic color, where there's no
+ * fixed palette to take a night side from, [content] keeps the current colors.
+ */
+@Composable
+internal fun ParchmentNightColors(content: @Composable () -> Unit) {
+    val night = LocalColorPalette.current?.toColorPalette()?.dark ?: MaterialTheme.colorScheme
+    MaterialTheme(colorScheme = night, content = content)
+}
 
 /**
  * A horizontal rule at [y] from [startX] to [endX], broken in the middle by a diamond fleuron:

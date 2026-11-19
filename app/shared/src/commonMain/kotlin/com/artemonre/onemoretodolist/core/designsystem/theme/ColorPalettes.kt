@@ -19,6 +19,7 @@ private val MaterialPaletteYellowPalette = ColorPalette(
     light = MaterialPaletteYellowLightColorScheme,
     dark = MaterialPaletteYellowDarkColorScheme
 )
+private val ParchmentPalette = ColorPalette(light = ParchmentLightColorScheme, dark = ParchmentDarkColorScheme)
 
 // The palette the current colors come from, or null when dynamic color is overriding it.
 val LocalColorPalette = staticCompositionLocalOf<ColorPaletteOption?> { ColorPaletteOption.Default }
@@ -28,4 +29,5 @@ fun ColorPaletteOption.toColorPalette(): ColorPalette = when (this) {
     ColorPaletteOption.Slate -> SlatePalette
     ColorPaletteOption.MaterialPaletteGreen -> MaterialPaletteGreenPalette
     ColorPaletteOption.MaterialPaletteYellow -> MaterialPaletteYellowPalette
+    ColorPaletteOption.Parchment -> ParchmentPalette
 }

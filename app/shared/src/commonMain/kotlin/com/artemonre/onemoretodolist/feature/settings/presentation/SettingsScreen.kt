@@ -93,7 +93,8 @@ private val AVAILABLE_PALETTES = listOf(
     ColorPaletteOption.Default,
     ColorPaletteOption.Slate,
     ColorPaletteOption.MaterialPaletteGreen,
-    ColorPaletteOption.MaterialPaletteYellow
+    ColorPaletteOption.MaterialPaletteYellow,
+    ColorPaletteOption.Parchment
 )
 
 // Extra inner padding for settings sections on top of the card's own 8dp - together one spacing
