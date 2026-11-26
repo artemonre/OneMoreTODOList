@@ -1,6 +1,15 @@
 package com.artemonre.onemoretodolist.core.designsystem.components.parchment
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,5 +44,27 @@ private fun ParchmentAlertDialogAndroidPreview() {
             bottomDecorationHeight = 0.dp,
             properties = DialogProperties()
         )
+    }
+}
+
+// The bottom sheet's top - its scroll roll on its outline - without the modal sheet itself, which
+// doesn't render in a preview.
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(widthDp = 360, heightDp = 120)
+@Composable
+private fun ParchmentScrollSheetAndroidPreview() {
+    AppTheme(themeConfig = ThemeConfig(palette = ColorPaletteOption.Parchment, uiStyle = UiStyleOption.Parchment)) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim).padding(top = AppSpacing.l)) {
+            Surface(
+                shape = ScrollSheetShape,
+                color = BottomSheetDefaults.ContainerColor,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Column {
+                    ParchmentScrollRoll()
+                    Text("Share todo", modifier = Modifier.padding(horizontal = AppSpacing.l))
+                }
+            }
+        }
     }
 }

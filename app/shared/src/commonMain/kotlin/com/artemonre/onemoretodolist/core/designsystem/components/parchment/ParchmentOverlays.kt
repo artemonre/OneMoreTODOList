@@ -3,6 +3,7 @@ package com.artemonre.onemoretodolist.core.designsystem.components.parchment
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -26,8 +27,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -35,7 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -52,6 +55,8 @@ import com.artemonre.onemoretodolist.core.designsystem.theme.AppTheme
 import com.artemonre.onemoretodolist.core.theme.domain.ColorPaletteOption
 import com.artemonre.onemoretodolist.core.theme.domain.ThemeConfig
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
@@ -59,8 +64,10 @@ import kotlin.math.sin
 
 /**
  * The Parchment bottom sheet: Material3's sheet, colors and behavior, squared off and topped by
- * the rolled-up rest of the scroll ([ParchmentScrollRoll]) - unrolled to show what's on it. The
- * roll is the drag handle; with [showDragHandle] off it's drawn all the same, just as part of the
+ * the rolled-up rest of the scroll ([ParchmentScrollRoll], outlined by [ScrollSheetShape]) -
+ * unrolled to show what's on it. Inset from the screen's sides, so the scroll lies on the page
+ * rather than spanning it, but for the roll's plain start end, which sticks out past the paper's
+ * side by [ParchmentDefaults.ScrollRollOverhang]. The roll is the drag handle; with [showDragHandle] off it's drawn all the same, just as part of the
  * content. Same parameters as
  * [com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialBottomSheet].
  */
@@ -77,16 +84,22 @@ fun ParchmentBottomSheet(
 ) {
     BottomSheetLayout(
         onDismissRequest = onDismissRequest,
-        modifier = modifier,
+        // The sheet spans the roll; on the start side the paper stops the roll's overhang short of it.
+        modifier = modifier.padding(start = AppSpacing.xs - ParchmentDefaults.ScrollRollOverhang, end = AppSpacing.xs),
         showDragHandle = showDragHandle,
         onExpanded = onExpanded,
         topDecoration = topDecoration,
         topDecorationOverhang = topDecorationOverhang,
+        topDecorationStartPadding = ParchmentDefaults.ScrollRollOverhang + ParchmentDefaults.ScrollDecorationInset,
         dragHandle = { ParchmentScrollRoll() },
-        shape = RectangleShape,
+        shape = ScrollSheetShape,
         content = {
             if (!showDragHandle) ParchmentScrollRoll()
-            content()
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = ParchmentDefaults.ScrollRollOverhang)
+            ) { content() }
         }
     )
 }
@@ -383,14 +396,35 @@ private fun Modifier.parchmentPaper(color: Color): Modifier {
 }
 
 /**
+ * A [ParchmentBottomSheet]'s outline: the scroll roll across its top, rounded at both ends (see
+ * [ParchmentScrollRoll]), joined from the roll's middle down to the sheet unrolled below it - so
+ * beside the roll's upper half, whatever is behind the sheet shows. The roll's start end sticks out
+ * past the sheet's side by [ParchmentDefaults.ScrollRollOverhang].
+ */
+internal object ScrollSheetShape : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val rollHeight = with(density) { ParchmentDefaults.ScrollRollHeight.toPx() }
+        val capWidth = with(density) { ParchmentDefaults.ScrollRollCapWidth.toPx() }
+        val roll = Path().apply {
+            addRoundRect(RoundRect(0f, 0f, size.width, rollHeight, CornerRadius(capWidth / 2, rollHeight / 2)))
+        }
+        val overhang = with(density) { ParchmentDefaults.ScrollRollOverhang.toPx() }
+        val sheetLeft = if (layoutDirection == LayoutDirection.Rtl) 0f else overhang
+        val sheetRight = if (layoutDirection == LayoutDirection.Rtl) size.width - overhang else size.width
+        val sheet = Path().apply { addRect(Rect(sheetLeft, rollHeight / 2, sheetRight, size.height)) }
+        return Outline.Generic(Path().apply { op(roll, sheet, PathOperation.Union) })
+    }
+}
+
+/**
  * The rolled-up rest of a scroll, across the top of a [ParchmentBottomSheet]: a paper cylinder in
- * the sheet's color - shaded at its top and bottom, lit just above the middle
- * ([MaterialTheme.colorScheme.surfaceBright]), its curled ends showing as spirals - casting a soft
- * shadow onto the unrolled sheet below it. Decoration only - TalkBack skips it.
+ * the sheet's color, rounded at both ends - shaded at its top and bottom, lit just above the
+ * middle ([MaterialTheme.colorScheme.surfaceBright]) all the way round its ends; its end one seen
+ * end-on, showing the paper wound into a spiral. Decoration only - TalkBack skips it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ParchmentScrollRoll() {
+internal fun ParchmentScrollRoll() {
     val paper = BottomSheetDefaults.ContainerColor
     val colors = MaterialTheme.colorScheme
     val shade = colors.scrim
@@ -404,47 +438,48 @@ private fun ParchmentScrollRoll() {
             .clearAndSetSemantics { }
             .drawBehind {
                 val capWidth = ParchmentDefaults.ScrollRollCapWidth.toPx()
-                val shadowHeight = ParchmentDefaults.ScrollRollShadow.toPx()
                 val stroke = ParchmentDefaults.HairlineWidth.toPx()
-                // Its shadow on the sheet, fading away below it.
-                drawRect(
-                    Brush.verticalGradient(
-                        0f to shade.copy(alpha = ParchmentDefaults.SCROLL_SHADOW_ALPHA),
-                        1f to Color.Transparent,
-                        startY = size.height,
-                        endY = size.height + shadowHeight
-                    ),
-                    topLeft = Offset(0f, size.height),
-                    size = Size(size.width, shadowHeight)
-                )
-                // The cylinder: paper, rounded by light and shade.
-                drawRect(paper)
-                drawRect(
+                // The cylinder: paper, rounded by light and shade, within its rounded ends - the
+                // sheet's own paper shows beside them.
+                val ends = CornerRadius(capWidth / 2, size.height / 2)
+                drawRoundRect(paper, cornerRadius = ends)
+                drawRoundRect(
                     Brush.verticalGradient(
                         0f to shade.copy(alpha = ParchmentDefaults.SCROLL_SHADE_ALPHA),
                         0.3f to highlight,
                         0.6f to Color.Transparent,
                         1f to shade.copy(alpha = ParchmentDefaults.SCROLL_SHADE_ALPHA)
-                    )
+                    ),
+                    cornerRadius = ends
                 )
-                // The curled ends: the paper's edge seen end-on, wound into a spiral.
+                // The end one seen end-on: a shaded face with the paper wound into a spiral, from
+                // its loose end on the outside in toward the middle.
+                val capTopLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) 0f else size.width - capWidth, 0f)
                 val capSize = Size(capWidth, size.height)
-                for (capX in listOf(0f, size.width - capWidth)) {
-                    val capTopLeft = Offset(capX, 0f)
-                    drawOval(paper, capTopLeft, capSize)
-                    drawOval(shade.copy(alpha = ParchmentDefaults.SCROLL_CAP_ALPHA), capTopLeft, capSize)
-                    for (turn in 0 until ParchmentDefaults.SCROLL_CURL_TURNS) {
-                        // Each turn a step further in, keeping the oval's proportions.
-                        val insetX = turn * capWidth / (2 * ParchmentDefaults.SCROLL_CURL_TURNS) + stroke / 2
-                        val insetY = insetX * size.height / capWidth
-                        drawOval(
-                            color = curl,
-                            topLeft = capTopLeft + Offset(insetX, insetY),
-                            size = Size(capWidth - 2 * insetX, size.height - 2 * insetY),
-                            style = Stroke(width = stroke)
-                        )
-                    }
+                drawOval(paper, capTopLeft, capSize)
+                drawOval(shade.copy(alpha = ParchmentDefaults.SCROLL_CAP_ALPHA), capTopLeft, capSize)
+                val center = capTopLeft + Offset(capWidth / 2, size.height / 2)
+                val radiusX = capWidth / 2 - stroke / 2
+                val radiusY = size.height / 2 - stroke / 2
+                val turns = ParchmentDefaults.SCROLL_CURL_TURNS
+                // The way the end face points: right, or left in RTL - mirroring the spiral.
+                val outward = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
+                // The spiral's loose end: this far round from the top, toward the outer side.
+                val looseEnd = -PI.toFloat() / 2 + outward * ParchmentDefaults.SCROLL_CURL_LOOSE_END_DEGREES * PI.toFloat() / 180
+                val steps = turns * ParchmentDefaults.SCROLL_CURL_STEPS_PER_TURN
+                val spiral = Path()
+                for (step in 0..steps) {
+                    val progress = step.toFloat() / steps
+                    // Archimedean: the radius shrinks evenly with every turn, down to the core.
+                    val radius = 1f - progress * (1f - ParchmentDefaults.SCROLL_CURL_CORE)
+                    // Winding from its loose end - on the outer side, up near the top, where the
+                    // transparent corner beside it ends - over the top and on inward.
+                    val angle = looseEnd - outward * progress * turns * 2 * PI.toFloat()
+                    val x = center.x + radiusX * radius * cos(angle)
+                    val y = center.y + radiusY * radius * sin(angle)
+                    if (step == 0) spiral.moveTo(x, y) else spiral.lineTo(x, y)
                 }
+                drawPath(spiral, curl, style = Stroke(width = stroke))
             }
     )
 }

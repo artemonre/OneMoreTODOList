@@ -54,10 +54,13 @@ internal object ParchmentDefaults {
     val PaperElevation = 8.dp
     val PaperCurlSize = 32.dp
     val PaperCurlShadow = 8.dp
-    // The bottom sheet's scroll roll: its thickness, its curled ends' width, and its shadow below.
+    // The bottom sheet's scroll roll: its thickness, its rounded ends' width, and how far its start
+    // end sticks out past the sheet's side; and how far in from that side the sheet's top
+    // decoration (a peeking mascot) sits.
     val ScrollRollHeight = 24.dp
     val ScrollRollCapWidth = 12.dp
-    val ScrollRollShadow = 8.dp
+    val ScrollRollOverhang = 4.dp
+    val ScrollDecorationInset = 24.dp
     // The seal's pressed stamp, this far in from its edge, and the width of the stamp's rim.
     val SealStampInset = 12.dp
     val SealRimWidth = 2.dp
@@ -102,12 +105,15 @@ internal object ParchmentDefaults {
     const val PAPER_CURL_SHADOW_ALPHA = 0.32f
     const val PAPER_CURL_SHADOW_FADE = 0.35f
 
-    // The scroll roll's shading on the cylinder, on its curled ends and in its shadow below, and
-    // how many turns its curled ends show.
+    // The scroll roll's shading on the cylinder and on its end face, and its spiral end: how many
+    // turns, how smoothly each is drawn, how far in (of the face's radius) it ends, and how far round
+    // from the top, toward the outer side, its loose end lies.
     const val SCROLL_SHADE_ALPHA = 0.32f
     const val SCROLL_CAP_ALPHA = 0.16f
-    const val SCROLL_SHADOW_ALPHA = 0.2f
     const val SCROLL_CURL_TURNS = 3
+    const val SCROLL_CURL_STEPS_PER_TURN = 48
+    const val SCROLL_CURL_CORE = 0.15f
+    const val SCROLL_CURL_LOOSE_END_DEGREES = 60f
 
     // A read-only tag's `#`, muted against its name.
     const val TAG_GLYPH_ALPHA = 0.6f

@@ -80,6 +80,9 @@ internal fun BottomSheetLayout(
     onExpanded: () -> Unit = {},
     topDecoration: @Composable (() -> Unit)? = null,
     topDecorationOverhang: Dp = 0.dp,
+    // How far in from the sheet's start the top decoration sits - by default, just past its
+    // shape's rounded top-start corner.
+    topDecorationStartPadding: Dp? = null,
     dragHandle: @Composable () -> Unit = { BottomSheetDefaults.DragHandle() },
     sheetDecoration: Modifier = Modifier,
     shape: Shape = BottomSheetDefaults.ExpandedShape,
@@ -115,7 +118,7 @@ internal fun BottomSheetLayout(
     val density = LocalDensity.current
     // The sheet's own top-start corner radius, so the decoration starts where the corner's curve ends.
     val sheetShape = shape
-    val decorationStartPadding = (sheetShape as? CornerBasedShape)
+    val decorationStartPadding = topDecorationStartPadding ?: (sheetShape as? CornerBasedShape)
         ?.topStart
         ?.let { with(density) { it.toPx(Size.Zero, density).toDp() } }
         ?: 0.dp
