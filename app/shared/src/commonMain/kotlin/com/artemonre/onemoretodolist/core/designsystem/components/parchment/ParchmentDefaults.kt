@@ -12,12 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -46,10 +44,20 @@ internal object ParchmentDefaults {
     // A fleuron's diamond, and the gap left in the rule on each side of it.
     val FleuronSize = 8.dp
     val FleuronGap = 8.dp
-    val DragHandleWidth = 64.dp
-    val ReticleArm = 12.dp
-    val ReticleInset = 4.dp
     val DashLength = 4.dp
+    // A dialog's sheet of paper: how far apart its deckled edge's nicks are and how deep they
+    // go, how far it's lifted off the page, how far up the shorter side its peeled corners' folds
+    // reach (see PaperCurl for the rest of their proportions), and how far the flaps' shadows reach
+    // past the fold.
+    val DeckleStep = 8.dp
+    val DeckleDepth = 2.dp
+    val PaperElevation = 8.dp
+    val PaperCurlSize = 32.dp
+    val PaperCurlShadow = 8.dp
+    // The bottom sheet's scroll roll: its thickness, its curled ends' width, and its shadow below.
+    val ScrollRollHeight = 24.dp
+    val ScrollRollCapWidth = 12.dp
+    val ScrollRollShadow = 8.dp
     // The seal's pressed stamp, this far in from its edge, and the width of the stamp's rim.
     val SealStampInset = 12.dp
     val SealRimWidth = 2.dp
@@ -80,6 +88,26 @@ internal object ParchmentDefaults {
 
     // The stitch, toned down so the gold reads as thread rather than a bright rule.
     const val STITCH_ALPHA = 0.5f
+
+    // A dialog's paper browning toward its edges - from this far out (of the way to its corners),
+    // to this much at the edge.
+    const val PAPER_AGING_START = 0.6f
+    const val PAPER_AGING_ALPHA = 0.24f
+    // A peeled corner's flap: its shade by the fold, where across it (from the fold in to the
+    // tip) it's fully lit, its edge line, and its shadow along the fold -
+    // fading in over this much of the fold from each end.
+    const val PAPER_CURL_SHADE_ALPHA = 0.56f
+    const val PAPER_CURL_LIGHT_STOP = 0.8f
+    const val PAPER_CURL_EDGE_ALPHA = 0.32f
+    const val PAPER_CURL_SHADOW_ALPHA = 0.32f
+    const val PAPER_CURL_SHADOW_FADE = 0.35f
+
+    // The scroll roll's shading on the cylinder, on its curled ends and in its shadow below, and
+    // how many turns its curled ends show.
+    const val SCROLL_SHADE_ALPHA = 0.32f
+    const val SCROLL_CAP_ALPHA = 0.16f
+    const val SCROLL_SHADOW_ALPHA = 0.2f
+    const val SCROLL_CURL_TURNS = 3
 
     // A read-only tag's `#`, muted against its name.
     const val TAG_GLYPH_ALPHA = 0.6f
@@ -183,26 +211,4 @@ fun ParchmentFleuronDivider(modifier: Modifier = Modifier, end: Boolean = false)
             drawFleuronRule(size.height / 2, ruleColor, fleuronColor)
         }
     }
-}
-
-/**
- * Draws a small L-shaped reticle into each corner, on top of the content - the marks of a
- * framed manuscript panel, kept for overlays (dialogs).
- */
-internal fun Modifier.parchmentReticles(color: Color): Modifier = drawWithContent {
-    drawContent()
-    val inset = ParchmentDefaults.ReticleInset.toPx()
-    val arm = ParchmentDefaults.ReticleArm.toPx()
-    val stroke = ParchmentDefaults.HairlineWidth.toPx()
-    val left = inset
-    val top = inset
-    val right = size.width - inset
-    val bottom = size.height - inset
-    val marks = Path().apply {
-        moveTo(left, top + arm); lineTo(left, top); lineTo(left + arm, top)
-        moveTo(right - arm, top); lineTo(right, top); lineTo(right, top + arm)
-        moveTo(right, bottom - arm); lineTo(right, bottom); lineTo(right - arm, bottom)
-        moveTo(left + arm, bottom); lineTo(left, bottom); lineTo(left, bottom - arm)
-    }
-    drawPath(marks, color, style = Stroke(width = stroke))
 }

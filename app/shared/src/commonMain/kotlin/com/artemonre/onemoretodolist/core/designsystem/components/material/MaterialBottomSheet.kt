@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
@@ -67,8 +68,8 @@ fun MaterialBottomSheet(
 
 /**
  * The modal bottom sheet every style builds on: Material3's [ModalBottomSheet] and its behavior,
- * with a style's own [dragHandle] and [sheetDecoration] - a modifier on the visible sheet, drawn
- * within its [BottomSheetDefaults.ExpandedShape].
+ * with a style's own [dragHandle], [shape] and [sheetDecoration] - a modifier on the visible
+ * sheet, drawn within its [shape].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,6 +82,7 @@ internal fun BottomSheetLayout(
     topDecorationOverhang: Dp = 0.dp,
     dragHandle: @Composable () -> Unit = { BottomSheetDefaults.DragHandle() },
     sheetDecoration: Modifier = Modifier,
+    shape: Shape = BottomSheetDefaults.ExpandedShape,
     content: @Composable ColumnScope.() -> Unit
 ) {
     // The default partially-expanded state relies on a swipe-up-to-expand gesture that isn't
@@ -101,6 +103,7 @@ internal fun BottomSheetLayout(
             onDismissRequest = onDismissRequest,
             modifier = modifier.then(sheetDecoration),
             sheetState = sheetState,
+            shape = shape,
             dragHandle = if (showDragHandle) dragHandle else null,
             content = content
         )
@@ -111,7 +114,7 @@ internal fun BottomSheetLayout(
     val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
     val density = LocalDensity.current
     // The sheet's own top-start corner radius, so the decoration starts where the corner's curve ends.
-    val sheetShape = BottomSheetDefaults.ExpandedShape
+    val sheetShape = shape
     val decorationStartPadding = (sheetShape as? CornerBasedShape)
         ?.topStart
         ?.let { with(density) { it.toPx(Size.Zero, density).toDp() } }

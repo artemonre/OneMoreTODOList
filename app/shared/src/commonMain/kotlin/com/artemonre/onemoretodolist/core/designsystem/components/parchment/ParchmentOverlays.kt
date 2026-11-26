@@ -1,39 +1,67 @@
 package com.artemonre.onemoretodolist.core.designsystem.components.parchment
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.artemonre.onemoretodolist.core.designsystem.components.material.AlertDialogLayout
 import com.artemonre.onemoretodolist.core.designsystem.components.material.BottomSheetLayout
 import com.artemonre.onemoretodolist.core.designsystem.theme.AppSpacing
 import com.artemonre.onemoretodolist.core.designsystem.theme.AppTheme
+import com.artemonre.onemoretodolist.core.theme.domain.ColorPaletteOption
 import com.artemonre.onemoretodolist.core.theme.domain.ThemeConfig
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
-
-private val DRAG_HANDLE_VERTICAL_PADDING = 16.dp
+import kotlin.math.floor
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.sin
 
 /**
- * The Parchment bottom sheet: Material3's sheet, colors and behavior, with a fleuron rule for a
- * drag handle. Same parameters as
+ * The Parchment bottom sheet: Material3's sheet, colors and behavior, squared off and topped by
+ * the rolled-up rest of the scroll ([ParchmentScrollRoll]) - unrolled to show what's on it. The
+ * roll is the drag handle; with [showDragHandle] off it's drawn all the same, just as part of the
+ * content. Same parameters as
  * [com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialBottomSheet].
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,23 +82,19 @@ fun ParchmentBottomSheet(
         onExpanded = onExpanded,
         topDecoration = topDecoration,
         topDecorationOverhang = topDecorationOverhang,
-        dragHandle = {
-            ParchmentFleuronDivider(
-                modifier = Modifier
-                    .padding(vertical = DRAG_HANDLE_VERTICAL_PADDING)
-                    .width(ParchmentDefaults.DragHandleWidth)
-            )
-        },
-        content = content
+        dragHandle = { ParchmentScrollRoll() },
+        shape = RectangleShape,
+        content = {
+            if (!showDragHandle) ParchmentScrollRoll()
+            content()
+        }
     )
 }
 
 /**
- * The Parchment alert dialog: the panel look (square-cut, hairline frame, corner reticles), a
- * `§` before the title that TalkBack skips, and the title in Cinzel. Same parameters as
- * [com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialAlertDialog];
- * [accent] draws the reticles in [MaterialTheme.colorScheme.primary], like an accented list row's
- * fleuron.
+ * The Parchment alert dialog: a loose sheet of paper, two corners curled (see [parchmentPaper]),
+ * a `§` before the title that TalkBack skips, and the title in Cinzel. Same parameters as
+ * [com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialAlertDialog].
  */
 @Composable
 fun ParchmentAlertDialog(
@@ -87,25 +111,20 @@ fun ParchmentAlertDialog(
     topDecorationOverhang: Dp,
     bottomDecoration: @Composable (() -> Unit)?,
     bottomDecorationHeight: Dp,
-    properties: DialogProperties,
-    accent: Boolean = false
+    properties: DialogProperties
 ) {
     val colors = MaterialTheme.colorScheme
-    val reticleColor = if (accent) colors.primary else colors.outline
+    val container = AlertDialogDefaults.containerColor
     AlertDialogLayout(
         onDismissRequest, confirmButton, modifier, dismissButton, icon, title, text, contentPadding,
         buttonsTopSpacing, topDecoration, topDecorationOverhang, bottomDecoration, bottomDecorationHeight, properties,
         card = { cardModifier, content ->
-            Surface(
-                modifier = cardModifier
-                    .clip(ParchmentShape)
-                    .border(ParchmentDefaults.HairlineWidth, colors.outlineVariant, ParchmentShape)
-                    .parchmentReticles(reticleColor),
-                shape = ParchmentShape,
-                color = AlertDialogDefaults.containerColor,
-                tonalElevation = AlertDialogDefaults.TonalElevation,
-                content = content
-            )
+            Box(
+                modifier = cardModifier.parchmentPaper(container),
+                propagateMinConstraints = true
+            ) {
+                CompositionLocalProvider(LocalContentColor provides contentColorFor(container), content = content)
+            }
         },
         titlePrefix = {
             Text(
@@ -116,6 +135,317 @@ fun ParchmentAlertDialog(
             Spacer(Modifier.width(AppSpacing.s))
         },
         titleStyle = parchmentTitleStyle(MaterialTheme.typography.titleLarge)
+    )
+}
+
+/**
+ * One of a dialog's peeled corners: the [corner] folded back over the sheet along a nearly straight
+ * fold from [end] (on the side [up] points up, [size] from the corner) to [start] (on the side
+ * [along] points down, further out, set in by [startInset] - at the bottom of a V, like the deckled
+ * edge's own nicks), and the folded-over part lying on the sheet as a flap with a sharp tip - like a page corner peeling off. The sheet itself ends at the fold, so whatever
+ * is behind it shows where the corner used to be.
+ *
+ * The flap's leading edge leaves [start] along the side, then sweeps up to the tip; from the tip a
+ * deep scoop runs back down and curls up into the shorter side at [end], as if that side's own
+ * edge rolled over into it.
+ */
+private class PaperCurl(
+    private val corner: Offset,
+    private val along: Offset,
+    private val up: Offset,
+    private val size: Float,
+    startInset: Float
+) {
+    // A point [at] (along, up) units of [size] from the corner.
+    private fun at(point: Offset) = corner + along * (size * point.x) + up * (size * point.y)
+
+    val start = at(START) + up * startInset
+    val end = at(END)
+    val tip = at(TIP)
+    private val foldControlFromEnd = at(FOLD_CONTROL_FROM_END)
+    private val foldControlToStart = at(FOLD_CONTROL_TO_START)
+
+    // The middle of the fold, where the flap's shading starts from.
+    val foldMiddle = (start + end) / 2f
+
+    // The unit direction straight across the fold, out toward the cut-away corner: the way the
+    // flap's shadow falls.
+    val outward: Offset = (start - end).let { Offset(-it.y, it.x) / it.getDistance() }.let {
+        val towardCorner = corner - foldMiddle
+        if (it.x * towardCorner.x + it.y * towardCorner.y < 0) -it else it
+    }
+
+    // Where the flap's shading ends: as far in from the fold, straight across it, as the tip stands.
+    val shadeEnd: Offset = (tip - foldMiddle).let { toTip ->
+        val depth = -(toTip.x * outward.x + toTip.y * outward.y)
+        foldMiddle - outward * depth
+    }
+
+    /** Continues [this] path, standing at [end], along the fold to [start]. */
+    fun Path.fold() = cubicTo(
+        foldControlFromEnd.x, foldControlFromEnd.y,
+        foldControlToStart.x, foldControlToStart.y,
+        start.x, start.y
+    )
+
+    val flap: Path = Path().apply {
+        moveTo(start.x, start.y)
+        at(LEAD_CONTROL_FROM_START).let { c1 ->
+            at(LEAD_CONTROL_TO_TIP).let { c2 -> cubicTo(c1.x, c1.y, c2.x, c2.y, tip.x, tip.y) }
+        }
+        at(SCOOP_CONTROL_FROM_TIP).let { c1 ->
+            at(SCOOP_CONTROL_TO_END).let { c2 -> cubicTo(c1.x, c1.y, c2.x, c2.y, end.x, end.y) }
+        }
+        fold()
+        close()
+    }
+
+    // Where the corner used to be: between the fold and the corner itself.
+    val cutAway: Path = Path().apply {
+        moveTo(start.x, start.y)
+        lineTo(corner.x, corner.y)
+        lineTo(end.x, end.y)
+        fold()
+        close()
+    }
+
+    private companion object {
+        // In (along, up) units of the fold's reach up the shorter side: the fold's ends and the
+        // tip, then the control points of the fold, of the leading edge (starting along the side)
+        // and of the scoop (arriving along the shorter side).
+        val START = Offset(1.5f, 0f)
+        val END = Offset(0f, 1f)
+        val TIP = Offset(0.65f, 0.9f)
+        val FOLD_CONTROL_FROM_END = Offset(0f, 0.5f)
+        val FOLD_CONTROL_TO_START = Offset(0.85f, 0.3f)
+        val LEAD_CONTROL_FROM_START = Offset(1.3f, 0f)
+        val LEAD_CONTROL_TO_TIP = Offset(0.85f, 0.65f)
+        val SCOOP_CONTROL_FROM_TIP = Offset(0.55f, 0.62f)
+        val SCOOP_CONTROL_TO_END = Offset(0.05f, 0.62f)
+    }
+}
+
+// The sheet's top-start and bottom-end corners peeled back - the same curl turned half around,
+// each reaching [curlSize] up its shorter side, its fold starting [startInset] in from the longer
+// one. Mirrored in RTL.
+private fun paperCurls(
+    size: Size,
+    layoutDirection: LayoutDirection,
+    curlSize: Float,
+    startInset: Float
+): List<PaperCurl> {
+    val w = size.width
+    val h = size.height
+    val rtl = layoutDirection == LayoutDirection.Rtl
+    fun p(x: Float, y: Float) = Offset(if (rtl) w - x else x, y)
+    val towardEnd = if (rtl) -1f else 1f
+    return listOf(
+        PaperCurl(corner = p(0f, 0f), along = Offset(towardEnd, 0f), up = Offset(0f, 1f), size = curlSize, startInset = startInset),
+        PaperCurl(corner = p(w, h), along = Offset(-towardEnd, 0f), up = Offset(0f, -1f), size = curlSize, startInset = startInset)
+    )
+}
+
+/**
+ * A sheet of paper with a deckled edge: each side frays inward a little, unevenly (but the same
+ * every time, so it doesn't shimmer), and its top-start and bottom-end corners cut off along the
+ * fold where they've peeled back (see [PaperCurl]).
+ */
+private object PaperShape : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val w = size.width
+        val h = size.height
+        val c = with(density) { ParchmentDefaults.PaperCurlSize.toPx() }
+        val step = with(density) { ParchmentDefaults.DeckleStep.toPx() }
+        val depth = with(density) { ParchmentDefaults.DeckleDepth.toPx() }
+        val (topStart, bottomEnd) = paperCurls(size, layoutDirection, c, startInset = depth)
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        fun p(x: Float, y: Float) = Offset(if (rtl) w - x else x, y)
+        val path = Path()
+        var last = topStart.start
+        path.moveTo(last.x, last.y)
+        // Walks from [last] to [to] in [step]-long stretches, each nudged up to [depth] toward the
+        // inside ([inward], in LTR terms); [to] itself stays put.
+        fun deckle(to: Offset, inward: Offset, seed: Int) {
+            val count = max(1, ((to - last).getDistance() / step).toInt())
+            val mirroredInward = if (rtl) Offset(-inward.x, inward.y) else inward
+            for (k in 1 until count) {
+                val point = last + (to - last) * (k.toFloat() / count) + mirroredInward * (depth * pseudoRandom(seed + k))
+                path.lineTo(point.x, point.y)
+            }
+            path.lineTo(to.x, to.y)
+            last = to
+        }
+        // Cut a peeled corner off along its fold, from [PaperCurl.end] to [PaperCurl.start].
+        fun fold(curl: PaperCurl) {
+            with(curl) { path.fold() }
+            last = curl.start
+        }
+        // Clockwise from the start of the top-start curl.
+        deckle(p(w, 0f), Offset(0f, 1f), seed = 0)
+        deckle(bottomEnd.end, Offset(-1f, 0f), seed = 100)
+        fold(bottomEnd)
+        deckle(p(0f, h), Offset(0f, -1f), seed = 200)
+        deckle(topStart.end, Offset(1f, 0f), seed = 300)
+        fold(topStart)
+        path.close()
+        return Outline.Generic(path)
+    }
+
+    // A fixed 0..1 value per index (the classic shader hash): irregular, but stable between frames.
+    private fun pseudoRandom(index: Int): Float {
+        val x = sin(index * 12.9898f) * 43758.547f
+        return x - floor(x)
+    }
+}
+
+/**
+ * Draws this as a loose sheet of paper in [color]: a deckled edge ([PaperShape]) lifted off the
+ * page by a shadow, the paper browning toward its edges like an old leaf (in
+ * [MaterialTheme.colorScheme.outline]), and its top-start and bottom-end corners peeled back
+ * (see [PaperCurl]): each a flap of the paper's back ([MaterialTheme.colorScheme.surfaceDim]),
+ * shaded ([MaterialTheme.colorScheme.outline]) by the fold and lit
+ * ([MaterialTheme.colorScheme.surfaceBright]) toward its tip, edged by a faint
+ * [MaterialTheme.colorScheme.outline] line, casting a soft shadow into the cut-away corner.
+ */
+@Composable
+private fun Modifier.parchmentPaper(color: Color): Modifier {
+    val colors = MaterialTheme.colorScheme
+    val aging = colors.outline.copy(alpha = ParchmentDefaults.PAPER_AGING_ALPHA)
+    val shade = colors.scrim
+    val back = colors.surfaceDim
+    val highlight = colors.surfaceBright
+    val edge = colors.outline.copy(alpha = ParchmentDefaults.PAPER_CURL_EDGE_ALPHA)
+    // The flap's shade by the fold: warm, in the outline's brown, rather than the scrim's grey.
+    val fold = colors.outline
+    return this
+        .shadow(ParchmentDefaults.PaperElevation, PaperShape, clip = false)
+        // Drawn outside the sheet's clip, so a flap's shadow can fall where its corner used to be.
+        .drawWithContent {
+            drawContent()
+            val curlSize = ParchmentDefaults.PaperCurlSize.toPx()
+            val shadowReach = ParchmentDefaults.PaperCurlShadow.toPx()
+            for (curl in paperCurls(size, layoutDirection, curlSize, startInset = ParchmentDefaults.DeckleDepth.toPx())) {
+                // Its shadow, cast past the fold into the cut-away corner: a narrow band along the
+                // fold, fading out straight across it well before the corner - and toward the
+                // fold's ends too, so it never meets the sides with a hard edge. Drawn in a layer
+                // of its own, where the fade along the fold masks the band.
+                drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint())
+                drawPath(
+                    curl.cutAway,
+                    Brush.linearGradient(
+                        0f to shade.copy(alpha = ParchmentDefaults.PAPER_CURL_SHADOW_ALPHA),
+                        1f to Color.Transparent,
+                        start = curl.foldMiddle,
+                        end = curl.foldMiddle + curl.outward * shadowReach
+                    )
+                )
+                drawPath(
+                    curl.cutAway,
+                    Brush.linearGradient(
+                        0f to Color.Transparent,
+                        ParchmentDefaults.PAPER_CURL_SHADOW_FADE to Color.Black,
+                        1f - ParchmentDefaults.PAPER_CURL_SHADOW_FADE to Color.Black,
+                        1f to Color.Transparent,
+                        start = curl.start,
+                        end = curl.end
+                    ),
+                    blendMode = BlendMode.DstIn
+                )
+                drawContext.canvas.restore()
+                // The flap: the paper's back, in shade by the fold and catching the light further
+                // in, across it, toward the tip.
+                drawPath(curl.flap, back)
+                drawPath(
+                    curl.flap,
+                    Brush.linearGradient(
+                        0f to fold.copy(alpha = ParchmentDefaults.PAPER_CURL_SHADE_ALPHA),
+                        ParchmentDefaults.PAPER_CURL_LIGHT_STOP to highlight,
+                        1f to highlight,
+                        start = curl.foldMiddle,
+                        end = curl.shadeEnd
+                    )
+                )
+                drawPath(curl.flap, edge, style = Stroke(width = ParchmentDefaults.HairlineWidth.toPx()))
+            }
+        }
+        .background(color, PaperShape)
+        .clip(PaperShape)
+        .drawBehind {
+            drawRect(
+                Brush.radialGradient(
+                    ParchmentDefaults.PAPER_AGING_START to Color.Transparent,
+                    1f to aging,
+                    center = center,
+                    radius = hypot(size.width, size.height) / 2
+                )
+            )
+        }
+}
+
+/**
+ * The rolled-up rest of a scroll, across the top of a [ParchmentBottomSheet]: a paper cylinder in
+ * the sheet's color - shaded at its top and bottom, lit just above the middle
+ * ([MaterialTheme.colorScheme.surfaceBright]), its curled ends showing as spirals - casting a soft
+ * shadow onto the unrolled sheet below it. Decoration only - TalkBack skips it.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ParchmentScrollRoll() {
+    val paper = BottomSheetDefaults.ContainerColor
+    val colors = MaterialTheme.colorScheme
+    val shade = colors.scrim
+    val highlight = colors.surfaceBright
+    val curl = colors.outline
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = AppSpacing.m)
+            .height(ParchmentDefaults.ScrollRollHeight)
+            .clearAndSetSemantics { }
+            .drawBehind {
+                val capWidth = ParchmentDefaults.ScrollRollCapWidth.toPx()
+                val shadowHeight = ParchmentDefaults.ScrollRollShadow.toPx()
+                val stroke = ParchmentDefaults.HairlineWidth.toPx()
+                // Its shadow on the sheet, fading away below it.
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to shade.copy(alpha = ParchmentDefaults.SCROLL_SHADOW_ALPHA),
+                        1f to Color.Transparent,
+                        startY = size.height,
+                        endY = size.height + shadowHeight
+                    ),
+                    topLeft = Offset(0f, size.height),
+                    size = Size(size.width, shadowHeight)
+                )
+                // The cylinder: paper, rounded by light and shade.
+                drawRect(paper)
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to shade.copy(alpha = ParchmentDefaults.SCROLL_SHADE_ALPHA),
+                        0.3f to highlight,
+                        0.6f to Color.Transparent,
+                        1f to shade.copy(alpha = ParchmentDefaults.SCROLL_SHADE_ALPHA)
+                    )
+                )
+                // The curled ends: the paper's edge seen end-on, wound into a spiral.
+                val capSize = Size(capWidth, size.height)
+                for (capX in listOf(0f, size.width - capWidth)) {
+                    val capTopLeft = Offset(capX, 0f)
+                    drawOval(paper, capTopLeft, capSize)
+                    drawOval(shade.copy(alpha = ParchmentDefaults.SCROLL_CAP_ALPHA), capTopLeft, capSize)
+                    for (turn in 0 until ParchmentDefaults.SCROLL_CURL_TURNS) {
+                        // Each turn a step further in, keeping the oval's proportions.
+                        val insetX = turn * capWidth / (2 * ParchmentDefaults.SCROLL_CURL_TURNS) + stroke / 2
+                        val insetY = insetX * size.height / capWidth
+                        drawOval(
+                            color = curl,
+                            topLeft = capTopLeft + Offset(insetX, insetY),
+                            size = Size(capWidth - 2 * insetX, size.height - 2 * insetY),
+                            style = Stroke(width = stroke)
+                        )
+                    }
+                }
+            }
     )
 }
 
@@ -143,7 +473,7 @@ fun ParchmentDropdownMenu(
 @Preview
 @Composable
 private fun ParchmentAlertDialogPreview() {
-    AppTheme(themeConfig = ThemeConfig(uiStyle = UiStyleOption.Parchment)) {
+    AppTheme(themeConfig = ThemeConfig(palette = ColorPaletteOption.Parchment, uiStyle = UiStyleOption.Parchment)) {
         ParchmentAlertDialog(
             onDismissRequest = {},
             confirmButton = { TextButton(onClick = {}) { Text("Merge") } },

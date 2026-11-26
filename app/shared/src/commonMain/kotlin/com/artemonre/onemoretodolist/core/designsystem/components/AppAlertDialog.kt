@@ -16,7 +16,8 @@ import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 /**
  * An alert dialog for the current [LocalUiStyle], falling back to [MaterialAlertDialog] for any
  * style without its own. See [MaterialAlertDialog] for the parameters. [foldedCorner] and [accent]
- * give the card a folded corner like a list card's in styles that have one (Holo); others ignore them.
+ * give the card a folded corner like a list card's in styles that have one (Holo); others ignore
+ * them (Parchment's dialogs always have their own curled corners).
  */
 @Composable
 fun AppAlertDialog(
@@ -49,8 +50,7 @@ fun AppAlertDialog(
         )
         UiStyleOption.Parchment -> ParchmentAlertDialog(
             onDismissRequest, confirmButton, modifier, dismissButton, icon, title, text, contentPadding,
-            buttonsTopSpacing, topDecoration, topDecorationOverhang, bottomDecoration, bottomDecorationHeight, properties,
-            accent
+            buttonsTopSpacing, topDecoration, topDecorationOverhang, bottomDecoration, bottomDecorationHeight, properties
         )
     }
 }
