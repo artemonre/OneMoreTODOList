@@ -75,6 +75,8 @@
     <string name="todo_list_tip_more_settings">В форме быстрого добавления нажми «Больше настроек» — там теги, чек-лист и другое</string>
     <string name="todo_list_add_widget">Добавить виджет</string>
     <string name="sort_date">По дате</string>
+    <string name="sort_date_oldest_first">По дате (сначала старые)</string>
+    <string name="sort_date_newest_first">По дате (сначала новые)</string>
     <string name="sort_manual">Вручную</string>
     <string name="sort_text">По алфавиту</string>
     <string name="action_undo">Отменить</string>
@@ -119,7 +121,9 @@
     <string name="form_clear_text">Очистить текст</string>
     <string name="form_stop_listening">Остановить запись</string>
     <string name="form_speak_text">Надиктовать задачу</string>
-    <string name="form_put_to_top">Добавить наверх</string>
+    <string name="form_prioritize">Сделать приоритетной</string>
+    <string name="form_prioritize_hint">Будет создана в начале списка</string>
+    <string name="form_prioritize_hint_edit">Будет перемещена в начало списка</string>
     <string name="form_due_time">Напоминание</string>
     <string name="form_date">Дата</string>
     <string name="form_select_date">Выбери дату</string>
@@ -170,8 +174,8 @@
     <string name="settings_ui_style_holo">Holo</string>
     <string name="settings_ui_style_parchment">Пергамент</string>
     <string name="settings_todos">Задачи</string>
-    <string name="settings_archive_completed">Архивировать выполненные</string>
-    <string name="settings_archive_completed_description">Если выключено, выполненная в приложении задача сразу удаляется (её можно вернуть кнопкой «Отменить»). Флажок в виджете всегда архивирует задачу, чтобы нельзя было удалить задачу случайным нажатием.</string>
+    <string name="settings_delete_completed">Удалять выполненные</string>
+    <string name="settings_delete_completed_description">Выполненная задача будет удалена.\nНе действует для виджета и уведомлений, чтобы избежать случайного удаления.</string>
     <string name="settings_support">Поддержка</string>
     <string name="settings_send_email">Написать письмо</string>
     <string name="settings_privacy_policy">Политика конфиденциальности</string>
@@ -183,7 +187,7 @@
 
     <string name="onboarding_todo_1">Первая задача</string>
     <string name="onboarding_todo_2">Вторая задача. По умолчанию задачи отсортированы по дате, от старых к новым</string>
-    <string name="onboarding_todo_3">Третья задача. Если нажать «Добавить наверх», то задача создастся в начале списка, а не в его конце</string>
+    <string name="onboarding_todo_3">Третья задача. Если отметить «Сделать приоритетной», то задача окажется в начале списка, а не в его конце</string>
     <string name="onboarding_todo_4">Четвёртая задача. Смахни влево, чтобы изменить или удалить</string>
     <string name="onboarding_todo_5">Пятая задача. Смахни вправо, чтобы поделиться</string>
 

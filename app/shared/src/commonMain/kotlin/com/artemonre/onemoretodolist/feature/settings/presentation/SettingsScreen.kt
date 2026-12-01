@@ -67,8 +67,6 @@ import com.artemonre.onemoretodolist.rememberDriveBackup
 import com.artemonre.onemoretodolist.rememberFileAutoBackup
 import onemoretodolist.app.shared.generated.resources.Res
 import onemoretodolist.app.shared.generated.resources.settings_app_version
-import onemoretodolist.app.shared.generated.resources.settings_archive_completed
-import onemoretodolist.app.shared.generated.resources.settings_archive_completed_description
 import onemoretodolist.app.shared.generated.resources.settings_dynamic_color
 import onemoretodolist.app.shared.generated.resources.settings_dynamic_color_description
 import onemoretodolist.app.shared.generated.resources.settings_font
@@ -77,6 +75,8 @@ import onemoretodolist.app.shared.generated.resources.settings_font_mono
 import onemoretodolist.app.shared.generated.resources.settings_font_serif
 import onemoretodolist.app.shared.generated.resources.settings_colors
 import onemoretodolist.app.shared.generated.resources.settings_custom_palette
+import onemoretodolist.app.shared.generated.resources.settings_delete_completed
+import onemoretodolist.app.shared.generated.resources.settings_delete_completed_description
 import onemoretodolist.app.shared.generated.resources.settings_palettes
 import onemoretodolist.app.shared.generated.resources.settings_privacy_policy
 import onemoretodolist.app.shared.generated.resources.settings_send_email
@@ -299,20 +299,25 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(Res.string.settings_archive_completed),
+                        text = stringResource(Res.string.settings_delete_completed),
                         modifier = Modifier.weight(1f)
                     )
+                    // Shown as "Delete", stored as its opposite - the archive preference, which
+                    // stays on by default, so this switch starts off.
                     AppSwitch(
-                        checked = state.archiveCompletedTodos,
-                        onCheckedChange = { onAction(SettingsAction.OnArchiveCompletedTodosChanged(it)) }
+                        checked = !state.archiveCompletedTodos,
+                        onCheckedChange = { delete -> onAction(SettingsAction.OnArchiveCompletedTodosChanged(!delete)) }
                     )
                 }
-                Text(
-                    text = stringResource(Res.string.settings_archive_completed_description),
-                    style = appSupportingTextStyle(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = AppSpacing.xs)
-                )
+                // Only explains deleting while it's on - off just keeps completed todos, as expected.
+                if (!state.archiveCompletedTodos) {
+                    Text(
+                        text = stringResource(Res.string.settings_delete_completed_description),
+                        style = appSupportingTextStyle(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = AppSpacing.xs)
+                    )
+                }
             }
         }
         SettingsBackupCard(

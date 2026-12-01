@@ -80,6 +80,8 @@
     <string name="todo_list_tip_more_settings">In the quick add form, tap More settings for tags, a checklist and more</string>
     <string name="todo_list_add_widget">Add widget</string>
     <string name="sort_date">By date</string>
+    <string name="sort_date_oldest_first">By date (oldest first)</string>
+    <string name="sort_date_newest_first">By date (newest first)</string>
     <string name="sort_manual">Manual</string>
     <string name="sort_text">Alphabetical</string>
     <string name="action_undo">Undo</string>
@@ -127,7 +129,9 @@
     <string name="form_clear_text">Clear text</string>
     <string name="form_stop_listening">Stop listening</string>
     <string name="form_speak_text">Speak todo text</string>
-    <string name="form_put_to_top">Put to top</string>
+    <string name="form_prioritize">Make it prioritized</string>
+    <string name="form_prioritize_hint">Will be created at the start of the list</string>
+    <string name="form_prioritize_hint_edit">Will be moved to the start of the list</string>
     <string name="form_due_time">Reminder</string>
     <string name="form_date">Date</string>
     <string name="form_select_date">Select date</string>
@@ -180,8 +184,8 @@
     <string name="settings_ui_style_holo">Holo</string>
     <string name="settings_ui_style_parchment">Parchment</string>
     <string name="settings_todos">Todos</string>
-    <string name="settings_archive_completed">Archive completed todos</string>
-    <string name="settings_archive_completed_description">When off, completing a todo in the app deletes it immediately (Undo is offered via a snackbar). The widget's checkbox always archives instead, to avoid an unrecoverable mis-tap.</string>
+    <string name="settings_delete_completed">Delete completed todos</string>
+    <string name="settings_delete_completed_description">Completed todos will be deleted.\nDoesn\'t apply to the widget and notifications, to avoid accidental deletions.</string>
     <string name="settings_support">Support</string>
     <string name="settings_send_email">Send an email</string>
     <string name="settings_privacy_policy">Privacy policy</string>
@@ -194,7 +198,7 @@
     <!-- Onboarding todos, seeded once on first launch in the current language. -->
     <string name="onboarding_todo_1">First todo item</string>
     <string name="onboarding_todo_2">Second todo item. By default, items are sorted by date, oldest to newest</string>
-    <string name="onboarding_todo_3">Third todo item. If prioritized (Put to top) it goes to the top of the list</string>
+    <string name="onboarding_todo_3">Third todo item. If you check “Make it prioritized”, it goes to the start of the list</string>
     <string name="onboarding_todo_4">Fourth todo item. Swipe left to edit or delete</string>
     <string name="onboarding_todo_5">Fifth todo item. Swipe right to share</string>
 

@@ -72,6 +72,8 @@
     <string name="todo_list_tip_more_settings">U formi za brzo dodavanje dodirni „Više podešavanja” — tamo su oznake, kontrolna lista i još toga</string>
     <string name="todo_list_add_widget">Dodaj vidžet</string>
     <string name="sort_date">Po datumu</string>
+    <string name="sort_date_oldest_first">Po datumu (najstarije prvo)</string>
+    <string name="sort_date_newest_first">Po datumu (najnovije prvo)</string>
     <string name="sort_manual">Ručno</string>
     <string name="sort_text">Po abecedi</string>
     <string name="action_undo">Opozovi</string>
@@ -116,7 +118,9 @@
     <string name="form_clear_text">Obriši tekst</string>
     <string name="form_stop_listening">Zaustavi slušanje</string>
     <string name="form_speak_text">Izdiktiraj zadatak</string>
-    <string name="form_put_to_top">Stavi na vrh</string>
+    <string name="form_prioritize">Označi kao prioritet</string>
+    <string name="form_prioritize_hint">Biće napravljen na početku liste</string>
+    <string name="form_prioritize_hint_edit">Biće premešten na početak liste</string>
     <string name="form_due_time">Podsetnik</string>
     <string name="form_date">Datum</string>
     <string name="form_select_date">Izaberi datum</string>
@@ -167,8 +171,8 @@
     <string name="settings_ui_style_holo">Holo</string>
     <string name="settings_ui_style_parchment">Pergament</string>
     <string name="settings_todos">Zadaci</string>
-    <string name="settings_archive_completed">Arhiviraj završene zadatke</string>
-    <string name="settings_archive_completed_description">Kada je isključeno, zadatak završen u aplikaciji odmah se briše (možeš ga vratiti dugmetom „Opozovi“). Polje za potvrdu u vidžetu uvek arhivira, da slučajan dodir ne bi bio nepovratan.</string>
+    <string name="settings_delete_completed">Briši završene zadatke</string>
+    <string name="settings_delete_completed_description">Završen zadatak će biti obrisan.\nNe važi za vidžet i obaveštenja, da bi se izbeglo slučajno brisanje.</string>
     <string name="settings_support">Podrška</string>
     <string name="settings_send_email">Pošalji imejl</string>
     <string name="settings_privacy_policy">Politika privatnosti</string>
@@ -180,7 +184,7 @@
 
     <string name="onboarding_todo_1">Prvi zadatak</string>
     <string name="onboarding_todo_2">Drugi zadatak. Podrazumevano su zadaci sortirani po datumu, od najstarijeg ka najnovijem</string>
-    <string name="onboarding_todo_3">Treći zadatak. Ako je stavljen na vrh („Stavi na vrh“), ide na vrh liste</string>
+    <string name="onboarding_todo_3">Treći zadatak. Ako označiš „Označi kao prioritet“, ide na početak liste</string>
     <string name="onboarding_todo_4">Četvrti zadatak. Prevuci ulevo da ga izmeniš ili obrišeš</string>
     <string name="onboarding_todo_5">Peti zadatak. Prevuci udesno da ga podeliš</string>
 

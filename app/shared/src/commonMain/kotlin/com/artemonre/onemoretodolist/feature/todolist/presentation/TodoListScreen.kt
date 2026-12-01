@@ -125,6 +125,8 @@ import onemoretodolist.app.shared.generated.resources.mascot_ball
 import onemoretodolist.app.shared.generated.resources.share_title
 import onemoretodolist.app.shared.generated.resources.snackbar_copied
 import onemoretodolist.app.shared.generated.resources.sort_date
+import onemoretodolist.app.shared.generated.resources.sort_date_newest_first
+import onemoretodolist.app.shared.generated.resources.sort_date_oldest_first
 import onemoretodolist.app.shared.generated.resources.sort_manual
 import onemoretodolist.app.shared.generated.resources.sort_text
 import onemoretodolist.app.shared.generated.resources.todo_filter_active
@@ -466,7 +468,7 @@ fun TodoListScreen(
                                 onClick = { sortMenuExpanded = true },
                                 contentPadding = SORT_BUTTON_CONTENT_PADDING
                             ) {
-                                Text(stringResource(state.sortOption.displayName()))
+                                Text(stringResource(state.sortOption.buttonLabel()))
                             }
                             AppDropdownMenu(
                                 expanded = sortMenuExpanded,
@@ -728,10 +730,18 @@ private fun EmptyStateTipText(text: String) {
     )
 }
 
+// The sort menu's entries - both date orders spelled out.
 private fun TodoSortOption.displayName(): StringResource = when (this) {
-    TodoSortOption.Date -> Res.string.sort_date
+    TodoSortOption.Date -> Res.string.sort_date_oldest_first
+    TodoSortOption.DateNewestFirst -> Res.string.sort_date_newest_first
     TodoSortOption.Manual -> Res.string.sort_manual
     TodoSortOption.Text -> Res.string.sort_text
+}
+
+// The sort button's label: just "By date" for either date order, to keep the button short.
+private fun TodoSortOption.buttonLabel(): StringResource = when (this) {
+    TodoSortOption.Date, TodoSortOption.DateNewestFirst -> Res.string.sort_date
+    TodoSortOption.Manual, TodoSortOption.Text -> displayName()
 }
 
 @Composable

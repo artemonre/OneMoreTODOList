@@ -174,7 +174,7 @@ private fun ParchmentSettingsControlsPreviewContent(mode: ThemeMode) {
                 ParchmentSectionTitle(title = "Theme", number = 1)
                 ParchmentSegmentedControl(listOf("System", "Light", "Dark"), "System", {}, { it }, Modifier.fillMaxWidth())
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Archive completed todos", modifier = Modifier.weight(1f))
+                    Text("Delete completed todos", modifier = Modifier.weight(1f))
                     ParchmentSwitch(checked = true, onCheckedChange = {})
                 }
                 Text("When off, completing a todo deletes it.", style = parchmentSupportingTextStyle())

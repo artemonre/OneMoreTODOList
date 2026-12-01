@@ -14,6 +14,14 @@ fun List<TodoItem>.sortedByOption(option: TodoSortOption): List<TodoItem> = when
             .thenBy { it.createdAt }
             .thenBy { it.sortOrder }
     )
+    // The same, with everything after the prioritized items newest to oldest.
+    TodoSortOption.DateNewestFirst -> sortedWith(
+        compareBy<TodoItem> { it.priorityOrder == null }
+            .thenBy { it.priorityOrder }
+            .thenByDescending { it.creationDate }
+            .thenByDescending { it.createdAt }
+            .thenByDescending { it.sortOrder }
+    )
     TodoSortOption.Manual -> sortedBy { it.sortOrder }
     TodoSortOption.Text -> sortedBy { it.text }
 }
