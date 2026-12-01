@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -18,14 +19,21 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +46,7 @@ import com.artemonre.onemoretodolist.core.designsystem.components.AppSegmentedCo
 import com.artemonre.onemoretodolist.core.designsystem.components.PaletteSwatch
 import com.artemonre.onemoretodolist.core.designsystem.theme.AppSpacing
 import com.artemonre.onemoretodolist.core.designsystem.theme.AppTheme
+import com.artemonre.onemoretodolist.core.designsystem.theme.DefaultCustomSeedColor
 import com.artemonre.onemoretodolist.core.designsystem.theme.isDynamicColorSupported
 import com.artemonre.onemoretodolist.core.designsystem.theme.toColorPalette
 import com.artemonre.onemoretodolist.core.presentation.ObserveAsEvents
@@ -67,6 +76,7 @@ import onemoretodolist.app.shared.generated.resources.settings_font_default
 import onemoretodolist.app.shared.generated.resources.settings_font_mono
 import onemoretodolist.app.shared.generated.resources.settings_font_serif
 import onemoretodolist.app.shared.generated.resources.settings_colors
+import onemoretodolist.app.shared.generated.resources.settings_custom_palette
 import onemoretodolist.app.shared.generated.resources.settings_palettes
 import onemoretodolist.app.shared.generated.resources.settings_privacy_policy
 import onemoretodolist.app.shared.generated.resources.settings_send_email
@@ -193,23 +203,48 @@ fun SettingsScreen(
                     )
                 }
                 if (!dynamicColorSupported || !state.useDynamicColor) {
-                    Row(
+                    val isDarkTheme = when (state.themeMode) {
+                        ThemeMode.System -> isSystemInDarkTheme()
+                        ThemeMode.Light -> false
+                        ThemeMode.Dark -> true
+                    }
+                    var showCustomPaletteDialog by rememberSaveable { mutableStateOf(false) }
+                    // Wraps rather than overflowing: six swatches don't fit one line on narrow phones.
+                    FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.m),
                         modifier = Modifier.padding(top = AppSpacing.m)
                     ) {
-                        val isDarkTheme = when (state.themeMode) {
-                            ThemeMode.System -> isSystemInDarkTheme()
-                            ThemeMode.Light -> false
-                            ThemeMode.Dark -> true
-                        }
                         state.uiStyle.palettes.forEach { option ->
-                            val palette = option.toColorPalette()
+                            val isCustom = option == ColorPaletteOption.Custom
+                            val palette = remember(option, state.customSeedColor) {
+                                option.toColorPalette(state.customSeedColor)
+                            }
                             PaletteSwatch(
                                 colorScheme = if (isDarkTheme) palette.dark else palette.light,
                                 selected = option == state.palette,
-                                onClick = { onAction(SettingsAction.OnPaletteSelected(option)) }
+                                // The Custom swatch always opens the seed picker, which selects it on OK.
+                                onClick = {
+                                    if (isCustom) {
+                                        showCustomPaletteDialog = true
+                                    } else {
+                                        onAction(SettingsAction.OnPaletteSelected(option))
+                                    }
+                                },
+                                icon = if (isCustom) Icons.Filled.Palette else null,
+                                contentDescription = if (isCustom) stringResource(Res.string.settings_custom_palette) else null
                             )
                         }
+                    }
+                    if (showCustomPaletteDialog) {
+                        CustomPaletteDialog(
+                            initialSeedColor = state.customSeedColor?.let(::Color) ?: DefaultCustomSeedColor,
+                            isDarkTheme = isDarkTheme,
+                            onConfirm = { seed ->
+                                showCustomPaletteDialog = false
+                                onAction(SettingsAction.OnCustomSeedColorSelected(seed.toArgb()))
+                            },
+                            onDismissRequest = { showCustomPaletteDialog = false }
+                        )
                     }
                 } else {
                     Text(

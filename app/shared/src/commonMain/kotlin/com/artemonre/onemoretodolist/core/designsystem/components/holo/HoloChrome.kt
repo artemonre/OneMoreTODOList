@@ -82,7 +82,7 @@ private fun Modifier.holoFab(shape: Shape): Modifier {
  * [ColorScheme.inversePrimary] (the dark scheme's primary) in light mode - whichever is lighter,
  * so it holds for every palette and for dynamic color without checking the mode.
  */
-private fun ColorScheme.brightPrimary(): Color =
+internal fun ColorScheme.brightPrimary(): Color =
     if (inversePrimary.luminance() > primary.luminance()) inversePrimary else primary
 
 /** A Holo floating action button. */

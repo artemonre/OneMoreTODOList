@@ -10,7 +10,10 @@ data class ThemeConfig(
     val font: FontOption = FontOption.Default,
     val background: BackgroundOption = BackgroundOption.Solid,
     val actionPlacement: ActionPlacement = ActionPlacement.End,
-    val uiStyle: UiStyleOption = UiStyleOption.Material
+    val uiStyle: UiStyleOption = UiStyleOption.Material,
+    // The seed (ARGB) the Custom palette is built from with Material's color algorithm. Null until
+    // the user picks one - the Custom palette then starts from the Default palette's primary.
+    val customSeedColor: Int? = null
 )
 
 enum class ThemeMode { System, Light, Dark }
@@ -22,7 +25,8 @@ enum class ThemeMode { System, Light, Dark }
 // A stored value that's no longer here (the retired Paper style) falls back to Material when read.
 enum class UiStyleOption { Material, Holo, Parchment }
 
-enum class ColorPaletteOption { Default, Slate, MaterialPaletteGreen, MaterialPaletteYellow, Parchment }
+// Custom is built from ThemeConfig.customSeedColor rather than being a fixed palette.
+enum class ColorPaletteOption { Default, Slate, MaterialPaletteGreen, MaterialPaletteYellow, Parchment, Custom }
 
 // The palette a style is built around: selected when switching to that style, and listed first
 // among the palettes while it's active. Any other palette can still be picked afterwards.

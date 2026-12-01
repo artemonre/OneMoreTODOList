@@ -9,6 +9,8 @@ import com.artemonre.onemoretodolist.feature.backup.domain.ImportMode
 sealed interface SettingsAction {
     data class OnThemeModeSelected(val mode: ThemeMode) : SettingsAction
     data class OnPaletteSelected(val palette: ColorPaletteOption) : SettingsAction
+    // Picking a seed in the Custom palette dialog also selects the Custom palette. ARGB.
+    data class OnCustomSeedColorSelected(val seedColor: Int) : SettingsAction
     data class OnUseDynamicColorChanged(val useDynamicColor: Boolean) : SettingsAction
     data class OnFontSelected(val font: FontOption) : SettingsAction
     data class OnUiStyleSelected(val uiStyle: UiStyleOption) : SettingsAction

@@ -157,6 +157,8 @@
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_colors">Цвета</string>
     <string name="settings_palettes">Палитры</string>
+    <string name="settings_custom_palette">Свой цвет</string>
+    <string name="settings_custom_palette_hue">Оттенок</string>
     <string name="settings_dynamic_color">Цвета обоев</string>
     <string name="settings_dynamic_color_description">Цвета берутся из твоих обоев, а не из готовой палитры, и обновляются, когда ты меняешь обои.</string>
     <string name="settings_font">Шрифт</string>

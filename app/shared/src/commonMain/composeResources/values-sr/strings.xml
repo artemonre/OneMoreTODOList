@@ -154,6 +154,8 @@
     <string name="settings_theme_dark">Tamna</string>
     <string name="settings_colors">Boje</string>
     <string name="settings_palettes">Palete</string>
+    <string name="settings_custom_palette">Sopstvena boja</string>
+    <string name="settings_custom_palette_hue">Nijansa</string>
     <string name="settings_dynamic_color">Boje pozadine</string>
     <string name="settings_dynamic_color_description">Boje se preuzimaju iz tvoje pozadine umesto iz gotove palete i menjaju se kada promeniš pozadinu.</string>
     <string name="settings_font">Font</string>

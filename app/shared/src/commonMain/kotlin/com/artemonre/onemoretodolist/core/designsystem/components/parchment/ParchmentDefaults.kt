@@ -22,8 +22,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.artemonre.onemoretodolist.core.designsystem.theme.LocalColorPalette
-import com.artemonre.onemoretodolist.core.designsystem.theme.toColorPalette
+import com.artemonre.onemoretodolist.core.designsystem.theme.LocalColorPaletteColors
 import onemoretodolist.app.shared.generated.resources.Res
 import onemoretodolist.app.shared.generated.resources.cinzel_bold
 import onemoretodolist.app.shared.generated.resources.cinzel_regular
@@ -152,7 +151,7 @@ internal fun parchmentTitleStyle(base: TextStyle): TextStyle = base.copy(
  */
 @Composable
 internal fun ParchmentNightColors(content: @Composable () -> Unit) {
-    val night = LocalColorPalette.current?.toColorPalette()?.dark ?: MaterialTheme.colorScheme
+    val night = LocalColorPaletteColors.current?.dark ?: MaterialTheme.colorScheme
     MaterialTheme(colorScheme = night, content = content)
 }
 

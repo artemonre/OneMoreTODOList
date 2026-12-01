@@ -35,6 +35,7 @@ playAppUpdate = "2.1.0"
 playServicesAuth = "22.0.0"
 profileinstaller = "1.4.1"
 reorderable = "3.1.0"
+materialKolor = "5.0.1"
 posthogKmp = "0.5.1"
 room3 = "3.0.1"
 sentry = "8.56.0"
@@ -93,6 +94,7 @@ koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 compose-materialIconsCore = { module = "org.jetbrains.compose.material:material-icons-core", version.ref = "materialIconsCore" }
 compose-materialIconsExtended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "materialIconsCore" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
+materialKolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
 multiplatformSettings-noArg = { module = "com.russhwolf:multiplatform-settings-no-arg", version.ref = "multiplatformSettings" }
 multiplatformSettings-coroutines = { module = "com.russhwolf:multiplatform-settings-coroutines", version.ref = "multiplatformSettings" }
 multiplatformSettings-makeObservable = { module = "com.russhwolf:multiplatform-settings-make-observable", version.ref = "multiplatformSettings" }

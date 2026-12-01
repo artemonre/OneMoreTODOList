@@ -167,6 +167,8 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_colors">Colors</string>
     <string name="settings_palettes">Palettes</string>
+    <string name="settings_custom_palette">Custom color</string>
+    <string name="settings_custom_palette_hue">Hue</string>
     <string name="settings_dynamic_color">Dynamic color</string>
     <string name="settings_dynamic_color_description">Colors are pulled from your wallpaper instead of a fixed palette, and update automatically if you change it.</string>
     <string name="settings_font">Font</string>
