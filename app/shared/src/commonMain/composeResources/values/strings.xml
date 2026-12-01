@@ -185,7 +185,7 @@
     <string name="settings_ui_style_parchment">Parchment</string>
     <string name="settings_todos">Todos</string>
     <string name="settings_delete_completed">Delete completed todos</string>
-    <string name="settings_delete_completed_description">Completed todos will be deleted.\nDoesn\'t apply to the widget and notifications, to avoid accidental deletions.</string>
+    <string name="settings_delete_completed_description">Completed todos will be deleted.\nDoesn't apply to the widget and notifications, to avoid accidental deletions.</string>
     <string name="settings_support">Support</string>
     <string name="settings_send_email">Send an email</string>
     <string name="settings_privacy_policy">Privacy policy</string>
@@ -225,7 +225,7 @@
     <string name="photo_script_suggest_message">Switch the recognition mode and read the photo again?</string>
     <string name="photo_script_suggest_switch_cyrillic">Yes, switch to Cyrillic</string>
     <string name="photo_script_suggest_switch_latin">Yes, switch to Latin</string>
-    <string name="photo_script_suggest_keep">No, it\'s fine</string>
+    <string name="photo_script_suggest_keep">No, it's fine</string>
     <string name="snackbar_photo_unreadable">Couldn't open that photo. Take it again or pick another one.</string>
     <string name="scan_review_title">Scanned text</string>
     <string name="scan_review_mode_separate">Separate todos</string>

@@ -10,12 +10,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CheckboxDefaults
@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -45,9 +46,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.artemonre.onemoretodolist.core.designsystem.components.TagChipLayout
 import com.artemonre.onemoretodolist.core.designsystem.components.material.ChipGroupLayout
@@ -61,7 +64,8 @@ import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 // Drawn smaller than Material's 24dp box; the touch area stays the full 48dp either way.
 private val CHECKBOX_SIZE = 20.dp
 private val CHECKMARK_SIZE = 16.dp
-private val TAB_HEIGHT = 32.dp
+// How much of the top tab's fill the tabs behind it keep.
+private const val BEHIND_TAB_ALPHA = 0.4f
 private val BUTTON_MIN_HEIGHT = 40.dp
 
 /**
@@ -112,78 +116,84 @@ fun ParchmentCheckbox(
 }
 
 /**
- * A Parchment ledger tab: 32dp tall in a 48dp touch area, and - when [selected] - a `●` before
- * its label, an index tab's fill behind it and an underline beneath. Colors are Material3's
- * filter-chip colors; the underline is [MaterialTheme.colorScheme.onSurface], the `●`
- * [MaterialTheme.colorScheme.primary]. A row of tabs stands on [parchmentTabRule].
+ * A Parchment folder tab, one of a row laid side by side like the tabs of stacked folders: round
+ * top corners, 32dp tall in a 48dp touch area. The [selected] one is the folder on top - the full
+ * fill (Material3's selected filter-chip container), its label in bold and underlined, and no
+ * rule beneath it. The others sit behind: the same fill, fainter (still lighter than the page).
+ * The row draws the hairline rule they all stand on over them (see [parchmentTabRule]), broken
+ * under the top folder. Label colors are the filter chip's.
  */
 @Composable
 internal fun ParchmentTab(
     selected: Boolean,
     onClick: () -> Unit,
     label: String,
-    compact: Boolean,
     modifier: Modifier = Modifier
 ) {
     val chipColors = FilterChipDefaults.filterChipColors()
-    val underlineColor = MaterialTheme.colorScheme.onSurface
-    val contentColor = if (selected) chipColors.selectedLabelColor else chipColors.labelColor
+    val fill = if (selected) {
+        chipColors.selectedContainerColor
+    } else {
+        chipColors.selectedContainerColor.copy(alpha = chipColors.selectedContainerColor.alpha * BEHIND_TAB_ALPHA)
+    }
     Row(
         modifier = modifier
             .minimumInteractiveComponentSize()
             .clip(ParchmentTabShape)
-            .background(if (selected) chipColors.selectedContainerColor else chipColors.containerColor)
-            .drawBehind {
-                if (selected) {
-                    val stroke = ParchmentDefaults.UnderlineWidth.toPx()
-                    val y = size.height - stroke / 2
-                    drawLine(underlineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = stroke)
-                }
-            }
+            .background(fill)
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-            .defaultMinSize(minHeight = TAB_HEIGHT)
-            .padding(horizontal = if (compact) AppSpacing.m else AppSpacing.l),
+            .defaultMinSize(minHeight = ParchmentDefaults.TabHeight)
+            .padding(horizontal = AppSpacing.m),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (selected) {
-            Text(
-                text = ParchmentDefaults.SELECTED_TAB_GLYPH,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clearAndSetSemantics { }
-            )
-            Spacer(Modifier.width(AppSpacing.s))
-        }
         Text(
             text = label,
             maxLines = 1,
-            color = contentColor,
-            style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+            color = if (selected) chipColors.selectedLabelColor else chipColors.labelColor,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            textDecoration = if (selected) TextDecoration.Underline else null
         )
     }
 }
 
 /**
- * The hairline rule a row of [ParchmentTab]s stands on, drawn at the tabs' visual bottom - above
- * the extra touch area below them - so a selected tab's underline lies on it.
+ * The hairline rule a row of [tabCount] equal-width [ParchmentTab]s ([ParchmentDefaults.TabGap]
+ * apart) stands on, in [MaterialTheme.colorScheme.outline] - the fleurons' stronger ink rather
+ * than the dividers'. Drawn once, over the tabs, at their visual bottom (above the extra touch
+ * area below them), and broken under the tab at [selectedIndex], so that one reads as on top.
  */
 @Composable
-internal fun Modifier.parchmentTabRule(): Modifier {
-    val color = MaterialTheme.colorScheme.outlineVariant
-    return drawBehind {
+internal fun Modifier.parchmentTabRule(selectedIndex: Int, tabCount: Int): Modifier {
+    val color = MaterialTheme.colorScheme.outline
+    return drawWithContent {
+        drawContent()
         val stroke = ParchmentDefaults.HairlineWidth.toPx()
-        val touchMargin = (size.height - TAB_HEIGHT.toPx()).coerceAtLeast(0f) / 2
+        val touchMargin = (size.height - ParchmentDefaults.TabHeight.toPx()).coerceAtLeast(0f) / 2
         val y = size.height - touchMargin - stroke / 2
-        drawLine(color, Offset(0f, y), Offset(size.width, y), strokeWidth = stroke)
+        if (selectedIndex !in 0 until tabCount) {
+            drawLine(color, Offset(0f, y), Offset(size.width, y), strokeWidth = stroke)
+            return@drawWithContent
+        }
+        // Where the selected tab sits, from the row's start edge - the same split Row's weights make.
+        val gap = ParchmentDefaults.TabGap.toPx()
+        val tabWidth = (size.width - gap * (tabCount - 1)) / tabCount
+        val fromStart = selectedIndex * (tabWidth + gap)
+        val (breakLeft, breakRight) = if (layoutDirection == LayoutDirection.Ltr) {
+            fromStart to fromStart + tabWidth
+        } else {
+            size.width - fromStart - tabWidth to size.width - fromStart
+        }
+        drawLine(color, Offset(0f, y), Offset(breakLeft, y), strokeWidth = stroke)
+        drawLine(color, Offset(breakRight, y), Offset(size.width, y), strokeWidth = stroke)
     }
 }
 
 /**
- * A single-choice row of Parchment ledger tabs - same layout rules as
- * [com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialChipGroup]. On one
- * line the tabs stand on a hairline rule, like a ledger's index; wrapped, they stand alone.
+ * A single-choice row of Parchment chips - each label circled in ink when picked (see
+ * [ParchmentInkChip]) - with the same layout rules as
+ * [com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialChipGroup].
  */
 @Composable
 fun <T> ParchmentChipGroup(
@@ -195,12 +205,9 @@ fun <T> ParchmentChipGroup(
     singleLine: Boolean = false,
     compact: Boolean = false
 ) {
-    ChipGroupLayout(
-        singleLine = singleLine,
-        modifier = if (singleLine) modifier.parchmentTabRule() else modifier
-    ) {
+    ChipGroupLayout(singleLine = singleLine, modifier = modifier.selectableGroup()) {
         options.forEach { option ->
-            ParchmentTab(
+            ParchmentInkChip(
                 selected = option == selectedOption,
                 onClick = { onOptionSelected(option) },
                 label = label(option),
@@ -313,7 +320,7 @@ fun ParchmentTonalButton(
         contentColor = colors.contentColor,
         border = null,
         contentPadding = contentPadding,
-        minHeight = TAB_HEIGHT,
+        minHeight = ParchmentDefaults.TabHeight,
         content = content
     )
 }

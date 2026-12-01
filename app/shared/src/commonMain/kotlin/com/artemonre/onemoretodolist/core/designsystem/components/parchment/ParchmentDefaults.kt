@@ -40,6 +40,10 @@ internal object ParchmentDefaults {
     val CornerRadius = 4.dp
     val HairlineWidth = 1.dp
     val UnderlineWidth = 2.dp
+    // A tab's or ink chip's drawn height, in a 48dp touch area.
+    val TabHeight = 32.dp
+    // The space between side-by-side tabs.
+    val TabGap = 4.dp
     // A fleuron's diamond, and the gap left in the rule on each side of it.
     val FleuronSize = 8.dp
     val FleuronGap = 8.dp
@@ -72,7 +76,6 @@ internal object ParchmentDefaults {
     // Decorative glyphs, not text: TalkBack never reads them (see the components using them).
     const val SECTION_GLYPH = "§"
     const val TAG_GLYPH = "#"
-    const val SELECTED_TAB_GLYPH = "●"
     // Closes a list, in place of the diamond under its last row.
     const val END_FLEURON = "❧"
 

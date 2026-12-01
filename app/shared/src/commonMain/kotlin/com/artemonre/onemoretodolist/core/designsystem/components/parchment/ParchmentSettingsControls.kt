@@ -37,8 +37,8 @@ import com.artemonre.onemoretodolist.core.theme.domain.ThemeMode
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 
 /**
- * A Parchment segmented control: a row of equal-width ledger tabs (see [ParchmentTab]) standing on
- * a hairline rule.
+ * A Parchment segmented control: a row of equal-width folder tabs (see [ParchmentTab]), the picked
+ * one on top of the rest.
  */
 @Composable
 fun <T> ParchmentSegmentedControl(
@@ -48,13 +48,17 @@ fun <T> ParchmentSegmentedControl(
     label: (T) -> String,
     modifier: Modifier = Modifier
 ) {
-    Row(modifier = modifier.parchmentTabRule().selectableGroup()) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(ParchmentDefaults.TabGap),
+        modifier = modifier
+            .parchmentTabRule(selectedIndex = options.indexOf(selectedOption), tabCount = options.size)
+            .selectableGroup()
+    ) {
         options.forEach { option ->
             ParchmentTab(
                 selected = option == selectedOption,
                 onClick = { onOptionSelected(option) },
                 label = label(option),
-                compact = true,
                 modifier = Modifier.weight(1f)
             )
         }

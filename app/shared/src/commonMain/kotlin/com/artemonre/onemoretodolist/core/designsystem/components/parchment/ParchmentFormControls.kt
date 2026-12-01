@@ -1,36 +1,20 @@
 package com.artemonre.onemoretodolist.core.designsystem.components.parchment
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.artemonre.onemoretodolist.core.designsystem.components.material.CounterLayout
 import com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialOutlinedTextField
 import com.artemonre.onemoretodolist.core.designsystem.theme.AppSpacing
@@ -38,10 +22,6 @@ import com.artemonre.onemoretodolist.core.designsystem.theme.AppTheme
 import com.artemonre.onemoretodolist.core.theme.domain.ThemeConfig
 import com.artemonre.onemoretodolist.core.theme.domain.ThemeMode
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
-
-// Shorter than a 48dp touch target - Compose still widens the tap area of a small clickable to
-// 48dp, so only the look shrinks.
-private val SEGMENT_ROW_HEIGHT = 40.dp
 
 /**
  * A Parchment text field: Material3's outlined field - its colors and label behavior - on
@@ -76,9 +56,8 @@ fun ParchmentTextField(
 }
 
 /**
- * Parchment's compact single-choice row for picks inside a form: ruled segments in one square-cut
- * frame, the selected one filled and in bold. Colors are Material3's segmented-button
- * colors, from [SegmentedButtonDefaults.colors].
+ * Parchment's compact single-choice row for picks inside a form: the same folder tabs as
+ * [ParchmentSegmentedControl], so Parchment has one segmented look wherever it's used.
  */
 @Composable
 fun <T> ParchmentSegmentedButtonRow(
@@ -88,37 +67,7 @@ fun <T> ParchmentSegmentedButtonRow(
     label: (T) -> String,
     modifier: Modifier = Modifier
 ) {
-    val colors = SegmentedButtonDefaults.colors()
-    Row(
-        modifier = modifier
-            .height(IntrinsicSize.Min)
-            .clip(ParchmentShape)
-            .border(ParchmentDefaults.HairlineWidth, colors.activeBorderColor, ParchmentShape)
-            .selectableGroup()
-    ) {
-        options.forEachIndexed { index, option ->
-            if (index > 0) VerticalDivider(thickness = ParchmentDefaults.HairlineWidth, color = colors.activeBorderColor)
-            val selected = option == selectedOption
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .background(if (selected) colors.activeContainerColor else colors.inactiveContainerColor)
-                    .selectable(selected = selected, onClick = { onOptionSelected(option) }, role = Role.RadioButton)
-                    .heightIn(min = SEGMENT_ROW_HEIGHT)
-                    .padding(horizontal = AppSpacing.xs),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = label(option),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                    color = if (selected) colors.activeContentColor else colors.inactiveContentColor,
-                    maxLines = 1
-                )
-            }
-        }
-    }
+    ParchmentSegmentedControl(options, selectedOption, onOptionSelected, label, modifier)
 }
 
 /**
