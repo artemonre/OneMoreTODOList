@@ -1,5 +1,4 @@
-- Isprobaj potpuno novi izgled: izaberi Holo u Podešavanja → Stil interfejsa
-- Naša maskota te sada gleda sa nove ikonice aplikacije, spremna da pomogne
-- Slučajno si zatvorio formu za dodavanje? Sve što si upisao ostaje sačuvano
-- Jasnije poruke o greškama pomažu ti da shvatiš šta se desilo
-- Bolja podrška za TalkBack
+- Isprobaj još jedan potpuno novi izgled: izaberi Pergament u Podešavanja → Stil interfejsa - i tvoja lista zadataka postaje prava starinska knjiga zapisa
+- Napravi svoju paletu: izaberi bilo koju boju, a mi ćemo od nje napraviti paletu
+- Sortiraj po datumu tako da najnoviji zadaci budu na vrhu
+- Zamenili smo nekoliko natpisa koji su mogli da zbune jasnijim
