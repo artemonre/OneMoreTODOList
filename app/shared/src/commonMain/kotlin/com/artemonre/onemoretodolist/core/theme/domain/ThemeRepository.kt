@@ -14,4 +14,7 @@ suspend fun ThemeRepository.updateIconSet(iconSet: IconSetOption) = update { it.
 suspend fun ThemeRepository.updateFont(font: FontOption) = update { it.copy(font = font) }
 suspend fun ThemeRepository.updateBackground(background: BackgroundOption) = update { it.copy(background = background) }
 suspend fun ThemeRepository.updateActionPlacement(placement: ActionPlacement) = update { it.copy(actionPlacement = placement) }
-suspend fun ThemeRepository.updateUiStyle(uiStyle: UiStyleOption) = update { it.copy(uiStyle = uiStyle) }
+// Also switches to the style's own default palette, in the same write so the new style never shows
+// up with the old palette.
+suspend fun ThemeRepository.updateUiStyle(uiStyle: UiStyleOption) =
+    update { it.copy(uiStyle = uiStyle, palette = uiStyle.defaultPalette) }

@@ -24,6 +24,18 @@ enum class UiStyleOption { Material, Holo, Parchment }
 
 enum class ColorPaletteOption { Default, Slate, MaterialPaletteGreen, MaterialPaletteYellow, Parchment }
 
+// The palette a style is built around: selected when switching to that style, and listed first
+// among the palettes while it's active. Any other palette can still be picked afterwards.
+val UiStyleOption.defaultPalette: ColorPaletteOption
+    get() = when (this) {
+        UiStyleOption.Material, UiStyleOption.Holo -> ColorPaletteOption.Default
+        UiStyleOption.Parchment -> ColorPaletteOption.Parchment
+    }
+
+// Every palette, the style's default first and the rest in their usual order.
+val UiStyleOption.palettes: List<ColorPaletteOption>
+    get() = listOf(defaultPalette) + (ColorPaletteOption.entries - defaultPalette)
+
 enum class IconSetOption { Default, Rounded }
 
 enum class FontOption { Default, Serif, Monospace }

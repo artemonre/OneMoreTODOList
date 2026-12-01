@@ -48,6 +48,7 @@ import com.artemonre.onemoretodolist.core.theme.domain.ThemeConfig
 import com.artemonre.onemoretodolist.core.theme.domain.ThemeMode
 import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
+import com.artemonre.onemoretodolist.core.theme.domain.palettes
 import com.artemonre.onemoretodolist.feature.backup.presentation.DriveBackupController
 import com.artemonre.onemoretodolist.feature.backup.presentation.FileAutoBackupController
 import com.artemonre.onemoretodolist.rememberAppUpdateLauncher
@@ -88,14 +89,6 @@ import com.artemonre.onemoretodolist.core.designsystem.components.AppButton
 
 private const val SUPPORT_EMAIL_URI = "mailto:artemonsupport@gmail.com"
 private const val PRIVACY_POLICY_URL = "https://artemonre.github.io/OneMoreTODOList/privacy-policy"
-
-private val AVAILABLE_PALETTES = listOf(
-    ColorPaletteOption.Default,
-    ColorPaletteOption.Slate,
-    ColorPaletteOption.MaterialPaletteGreen,
-    ColorPaletteOption.MaterialPaletteYellow,
-    ColorPaletteOption.Parchment
-)
 
 // Extra inner padding for settings sections on top of the card's own 8dp - together one spacing
 // step up (12dp), since these hold several rows of controls. Parchment's cards are only a rule
@@ -209,7 +202,7 @@ fun SettingsScreen(
                             ThemeMode.Light -> false
                             ThemeMode.Dark -> true
                         }
-                        AVAILABLE_PALETTES.forEach { option ->
+                        state.uiStyle.palettes.forEach { option ->
                             val palette = option.toColorPalette()
                             PaletteSwatch(
                                 colorScheme = if (isDarkTheme) palette.dark else palette.light,
