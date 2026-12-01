@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -60,6 +59,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
@@ -69,7 +70,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.artemonre.onemoretodolist.analytics.ShareMethod
@@ -99,7 +99,6 @@ import com.artemonre.onemoretodolist.feature.todolist.domain.TodoStatus
 import com.artemonre.onemoretodolist.rememberNativeShareLauncher
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -123,6 +122,8 @@ import onemoretodolist.app.shared.generated.resources.mascot_ball
 import onemoretodolist.app.shared.generated.resources.share_title
 import onemoretodolist.app.shared.generated.resources.snackbar_copied
 import onemoretodolist.app.shared.generated.resources.sort_date
+import onemoretodolist.app.shared.generated.resources.sort_date_newest_first
+import onemoretodolist.app.shared.generated.resources.sort_date_oldest_first
 import onemoretodolist.app.shared.generated.resources.sort_manual
 import onemoretodolist.app.shared.generated.resources.sort_text
 import onemoretodolist.app.shared.generated.resources.todo_filter_active
@@ -145,6 +146,10 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 import com.artemonre.onemoretodolist.core.designsystem.components.AppDropdownMenu
 import com.artemonre.onemoretodolist.core.designsystem.components.AppDropdownMenuItem
 import com.artemonre.onemoretodolist.core.designsystem.components.AppIconButton
+import com.artemonre.onemoretodolist.core.designsystem.components.AppListItemDivider
+import com.artemonre.onemoretodolist.core.designsystem.components.appListItemCardInset
+import com.artemonre.onemoretodolist.core.designsystem.components.appSwipeActionsAboveCard
+import com.artemonre.onemoretodolist.core.designsystem.components.appSwipeReveal
 import com.artemonre.onemoretodolist.core.designsystem.components.AppSnackbarHost
 
 private const val SCROLL_TO_TOP_THRESHOLD = 10
@@ -462,7 +467,7 @@ fun TodoListScreen(
                                 onClick = { sortMenuExpanded = true },
                                 contentPadding = SORT_BUTTON_CONTENT_PADDING
                             ) {
-                                Text(stringResource(state.sortOption.displayName()))
+                                Text(stringResource(state.sortOption.buttonLabel()))
                             }
                             AppDropdownMenu(
                                 expanded = sortMenuExpanded,
@@ -489,6 +494,8 @@ fun TodoListScreen(
                 }
             }
 
+            // Closes the list in styles that mark its end (see AppListItemDivider).
+            val lastTodoKey = listEntries.lastOrNull { it is ListEntry.Todo }?.key
             val todoRow: @Composable LazyItemScope.(TodoItemUi) -> Unit = { item ->
                 ReorderableItem(reorderableListState, key = item.id) { isDragging ->
                     val rotation by animateFloatAsState(if (isDragging) DRAG_ROTATION_DEGREES else 0f)
@@ -511,35 +518,40 @@ fun TodoListScreen(
                                 base
                             }
                         }
-                    SwipeableTodoRow(
-                        item = item,
-                        cloudSegment = cloudSegments[item.id],
-                        modifier = rowModifier,
-                        // TalkBack's stand-in for dragging, offered exactly when dragging is.
-                        moveActions = if (state.isReorderEnabled) {
-                            moveAccessibilityActions(item.id, state.items.map { it.id }) { orderedIds ->
-                                onAction(TodoListAction.OnReorder(orderedIds))
+                    Column(modifier = rowModifier) {
+                        SwipeableTodoRow(
+                            item = item,
+                            cloudSegment = cloudSegments[item.id],
+                            // TalkBack's stand-in for dragging, offered exactly when dragging is.
+                            moveActions = if (state.isReorderEnabled) {
+                                moveAccessibilityActions(item.id, state.items.map { it.id }) { orderedIds ->
+                                    onAction(TodoListAction.OnReorder(orderedIds))
+                                }
+                            } else {
+                                emptyList()
+                            },
+                            swipeEnabled = !isDragging,
+                            onToggleDone = { onAction(TodoListAction.OnToggleDone(item.id)) },
+                            onEditClick = { onAction(TodoListAction.OnEditTodoClick(item.id)) },
+                            onDeleteClick = { onAction(TodoListAction.OnDeleteTodo(item.id)) },
+                            onItemClick = {
+                                detailItemId = item.id
+                                onAction(TodoListAction.OnTodoDetailsOpened)
+                            },
+                            onShareSwipe = { shareItem = item },
+                            // Only where long-press would otherwise do nothing - when reorder is on,
+                            // the drag handle above owns long-press.
+                            onLongClick = if (state.filter == TodoListFilter.Active && !state.isReorderEnabled) {
+                                { onAction(TodoListAction.OnReorderUnavailable) }
+                            } else {
+                                null
                             }
-                        } else {
-                            emptyList()
-                        },
-                        swipeEnabled = !isDragging,
-                        onToggleDone = { onAction(TodoListAction.OnToggleDone(item.id)) },
-                        onEditClick = { onAction(TodoListAction.OnEditTodoClick(item.id)) },
-                        onDeleteClick = { onAction(TodoListAction.OnDeleteTodo(item.id)) },
-                        onItemClick = {
-                            detailItemId = item.id
-                            onAction(TodoListAction.OnTodoDetailsOpened)
-                        },
-                        onShareSwipe = { shareItem = item },
-                        // Only where long-press would otherwise do nothing - when reorder is on,
-                        // the drag handle above owns long-press.
-                        onLongClick = if (state.filter == TodoListFilter.Active && !state.isReorderEnabled) {
-                            { onAction(TodoListAction.OnReorderUnavailable) }
-                        } else {
-                            null
-                        }
-                    )
+                        )
+                        AppListItemDivider(
+                            isLast = item.id == lastTodoKey,
+                            modifier = Modifier.padding(horizontal = AppSpacing.s)
+                        )
+                    }
                 }
             }
 
@@ -717,10 +729,18 @@ private fun EmptyStateTipText(text: String) {
     )
 }
 
+// The sort menu's entries - both date orders spelled out.
 private fun TodoSortOption.displayName(): StringResource = when (this) {
-    TodoSortOption.Date -> Res.string.sort_date
+    TodoSortOption.Date -> Res.string.sort_date_oldest_first
+    TodoSortOption.DateNewestFirst -> Res.string.sort_date_newest_first
     TodoSortOption.Manual -> Res.string.sort_manual
     TodoSortOption.Text -> Res.string.sort_text
+}
+
+// The sort button's label: just "By date" for either date order, to keep the button short.
+private fun TodoSortOption.buttonLabel(): StringResource = when (this) {
+    TodoSortOption.Date, TodoSortOption.DateNewestFirst -> Res.string.sort_date
+    TodoSortOption.Manual, TodoSortOption.Text -> displayName()
 }
 
 @Composable
@@ -827,12 +847,32 @@ private fun SwipeableTodoRow(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    val cardInset = appListItemCardInset()
+    // Only while they show: a closed row's actions sit just where a left swipe starts, and on top
+    // they'd catch it before the card could. A gesture keeps going to the card once it's begun,
+    // so moving them up mid-swipe doesn't cut it short.
+    val actionsRevealed by remember(swipeState) {
+        derivedStateOf { swipeState.offset.let { !it.isNaN() && it != 0f } }
+    }
+    val actionsAboveCard = appSwipeActionsAboveCard() && actionsRevealed
+    val actionsBackground = MaterialTheme.colorScheme.surfaceVariant
+    val swipeActions: @Composable () -> Unit = {
         Row(
             modifier = Modifier
-                .matchParentSize()
-                .padding(horizontal = AppSpacing.s)
-                .background(MaterialTheme.colorScheme.surfaceVariant, appListItemCardShape())
+                .fillMaxSize()
+                // Only the strip the card has slid off shows - a style whose card has no background
+                // (Parchment) would otherwise show the actions through it. Opaque cards cover the
+                // rest anyway.
+                .drawWithContent {
+                    val offset = swipeState.requireOffset()
+                    val insetPx = cardInset.toPx()
+                    when {
+                        offset < 0f -> clipRect(left = size.width - insetPx + offset) { this@drawWithContent.drawContent() }
+                        offset > 0f -> clipRect(right = insetPx + offset) { this@drawWithContent.drawContent() }
+                    }
+                }
+                .padding(horizontal = cardInset)
+                .background(actionsBackground, appListItemCardShape())
                 // Hidden under the card until swiped open - TalkBack would otherwise stop on them
                 // with no word of which todo they belong to. The card's own actions cover them.
                 .then(
@@ -858,6 +898,11 @@ private fun SwipeableTodoRow(
                 )
             }
         }
+    }
+    Box(modifier = modifier.fillMaxSize()) {
+        // Under the card, which slides off them - or, once uncovered, above it in styles whose
+        // card stays put (see appSwipeActionsAboveCard), sized to the card either way.
+        if (!actionsAboveCard) Box(Modifier.matchParentSize()) { swipeActions() }
 
         TodoItemCard(
             text = item.text,
@@ -885,14 +930,16 @@ private fun SwipeableTodoRow(
                 CustomAccessibilityAction(stringResource(Res.string.share_title)) { onShareSwipe(); true }
             ) + moveActions,
             modifier = Modifier
-                .padding(horizontal = AppSpacing.s)
-                .offset { IntOffset(x = swipeState.requireOffset().roundToInt(), y = 0) }
+                .padding(horizontal = cardInset)
+                .appSwipeReveal(revealedColor = actionsBackground) { swipeState.requireOffset() }
                 .anchoredDraggable(
                     state = swipeState,
                     orientation = Orientation.Horizontal,
                     enabled = swipeEnabled
                 )
         )
+
+        if (actionsAboveCard) Box(Modifier.matchParentSize()) { swipeActions() }
     }
 }
 

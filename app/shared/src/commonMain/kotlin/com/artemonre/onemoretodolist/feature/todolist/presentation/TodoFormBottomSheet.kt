@@ -120,7 +120,9 @@ import onemoretodolist.app.shared.generated.resources.form_ok
 import onemoretodolist.app.shared.generated.resources.form_only_after_completion
 import onemoretodolist.app.shared.generated.resources.form_pick_date
 import onemoretodolist.app.shared.generated.resources.form_pick_time
-import onemoretodolist.app.shared.generated.resources.form_put_to_top
+import onemoretodolist.app.shared.generated.resources.form_prioritize
+import onemoretodolist.app.shared.generated.resources.form_prioritize_hint
+import onemoretodolist.app.shared.generated.resources.form_prioritize_hint_edit
 import onemoretodolist.app.shared.generated.resources.form_quick_add
 import onemoretodolist.app.shared.generated.resources.form_reminder_and_repeat
 import onemoretodolist.app.shared.generated.resources.form_repeat
@@ -483,7 +485,20 @@ fun TodoFormBody(
                 onCheckedChange = null
             )
             Spacer(Modifier.width(AppSpacing.m))
-            Text(stringResource(Res.string.form_put_to_top))
+            // The hint sits under the label, not the checkbox, and only once it's checked. A new todo
+            // is created at the start; an edited one is moved there.
+            Column {
+                Text(stringResource(Res.string.form_prioritize))
+                if (isPrioritized) {
+                    Text(
+                        text = stringResource(
+                            if (editingItem != null) Res.string.form_prioritize_hint_edit else Res.string.form_prioritize_hint
+                        ),
+                        style = appSupportingTextStyle(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
         if (showTags) {
             Spacer(Modifier.height(AppSpacing.s))

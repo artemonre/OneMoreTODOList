@@ -37,8 +37,8 @@ fun AppDatePickerDialog(
     dismissButton: @Composable () -> Unit
 ) {
     when (LocalUiStyle.current) {
-        // No Holo date picker yet - fall back to Material.
-        UiStyleOption.Material, UiStyleOption.Holo -> DatePickerDialog(
+        // No Holo or Parchment date picker yet - fall back to Material.
+        UiStyleOption.Material, UiStyleOption.Holo, UiStyleOption.Parchment -> DatePickerDialog(
             onDismissRequest = onDismissRequest,
             confirmButton = confirmButton,
             dismissButton = dismissButton
@@ -62,8 +62,8 @@ fun AppTimePickerDialog(
     dismissButton: @Composable () -> Unit
 ) {
     when (LocalUiStyle.current) {
-        // No Holo time picker yet - fall back to Material.
-        UiStyleOption.Material, UiStyleOption.Holo -> Dialog(onDismissRequest = onDismissRequest) {
+        // No Holo or Parchment time picker yet - fall back to Material.
+        UiStyleOption.Material, UiStyleOption.Holo, UiStyleOption.Parchment -> Dialog(onDismissRequest = onDismissRequest) {
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh

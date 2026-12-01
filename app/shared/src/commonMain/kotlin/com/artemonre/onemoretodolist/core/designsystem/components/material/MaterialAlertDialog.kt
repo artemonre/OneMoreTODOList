@@ -92,7 +92,7 @@ fun MaterialAlertDialog(
 /**
  * The alert dialog every style builds on - [MaterialAlertDialog]'s layout and behavior, with a
  * style's own [card] (drawn behind the content, given the modifier to apply), an optional
- * [titlePrefix] before the title, and the [textStyle] for the text.
+ * [titlePrefix] before the title, and the [textStyle] for the text and [titleStyle] for the title.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -121,7 +121,8 @@ internal fun AlertDialogLayout(
         )
     },
     titlePrefix: @Composable (() -> Unit)? = null,
-    textStyle: TextStyle = MaterialTheme.typography.bodyMedium
+    textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
+    titleStyle: TextStyle = MaterialTheme.typography.headlineSmall
 ) {
     val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
     BasicAlertDialog(
@@ -148,7 +149,7 @@ internal fun AlertDialogLayout(
                     title?.let {
                         ProvideContentColorTextStyle(
                             contentColor = AlertDialogDefaults.titleContentColor,
-                            textStyle = MaterialTheme.typography.headlineSmall
+                            textStyle = titleStyle
                         ) {
                             Box(
                                 // Centered when an icon is present, same as stock.

@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloButton
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloTextButton
 import com.artemonre.onemoretodolist.core.designsystem.theme.AppSpacing
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentButton
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentTextButton
 import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 
@@ -31,13 +33,14 @@ fun AppButton(
         UiStyleOption.Material ->
             Button(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
         UiStyleOption.Holo -> HoloButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+        UiStyleOption.Parchment -> ParchmentButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
     }
 }
 
 /**
- * A text button for the current [LocalUiStyle] - Material3's [TextButton] by default; Holo gives
- * it an outline. [emphasized] marks a dialog's main action: Holo draws it as an [AppButton], the
- * other styles ignore it. [leadingIcon], when set, goes before [content] at Material's in-button
+ * A text button for the current [LocalUiStyle] - Material3's [TextButton] by default; Holo and
+ * Parchment give it an outline. [emphasized] marks a dialog's main action: Holo and Parchment draw
+ * it as an [AppButton], Material ignores it. [leadingIcon], when set, goes before [content] at Material's in-button
  * icon size, with the narrower start padding Material uses beside an icon.
  */
 @Composable
@@ -77,6 +80,11 @@ fun AppTextButton(
             // Holo's outlined secondary buttons are compact: 8dp each side, icon or not.
             HoloTextButton(onClick = onClick, modifier = modifier, enabled = enabled, content = iconAndContent)
         }
+        UiStyleOption.Parchment -> if (emphasized) {
+            ParchmentButton(onClick = onClick, modifier = modifier, enabled = enabled, content = iconAndContent)
+        } else {
+            ParchmentTextButton(onClick = onClick, modifier = modifier, enabled = enabled, content = iconAndContent)
+        }
     }
 }
 
@@ -89,8 +97,8 @@ fun AppIconButton(
     content: @Composable () -> Unit
 ) {
     when (LocalUiStyle.current) {
-        // No Holo icon button yet - fall back to Material.
-        UiStyleOption.Material, UiStyleOption.Holo ->
+        // No Holo or Parchment icon button yet - fall back to Material.
+        UiStyleOption.Material, UiStyleOption.Holo, UiStyleOption.Parchment ->
             IconButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
     }
 }

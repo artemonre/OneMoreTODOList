@@ -9,6 +9,8 @@ import com.artemonre.onemoretodolist.core.designsystem.components.material.Card 
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloCard
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloSectionCardShape
 import com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialOutlinedCard
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentCard
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentShape
 import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 
@@ -27,6 +29,8 @@ fun AppCard(
     when (LocalUiStyle.current) {
         UiStyleOption.Material -> MaterialCard(modifier, containerColor, content)
         UiStyleOption.Holo -> HoloCard(modifier, containerColor, content)
+        // Parchment writes on the surface - no card color.
+        UiStyleOption.Parchment -> ParchmentCard(modifier, content)
     }
 }
 
@@ -46,5 +50,6 @@ fun AppOutlinedCard(
     when (LocalUiStyle.current) {
         UiStyleOption.Material -> MaterialOutlinedCard(modifier = modifier, footer = footer, content = content)
         UiStyleOption.Holo -> MaterialOutlinedCard(modifier = modifier, footer = footer, shape = HoloSectionCardShape, content = content)
+        UiStyleOption.Parchment -> MaterialOutlinedCard(modifier = modifier, footer = footer, shape = ParchmentShape, content = content)
     }
 }

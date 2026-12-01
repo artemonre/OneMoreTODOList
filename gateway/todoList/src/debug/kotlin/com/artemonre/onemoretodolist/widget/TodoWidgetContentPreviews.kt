@@ -20,7 +20,7 @@ private fun previewTodoItem(id: String, text: String) = TodoItemUi(
     creationDate = LocalDate(2026, 9, 4)
 )
 
-private val previewPalette = ColorPaletteOption.Default.toColorPalette()
+private val previewPalette = ColorPaletteOption.Default.toColorPalette(customSeedColor = null)
 private val previewColors: ColorProviders =
     androidx.glance.material3.ColorProviders(light = previewPalette.light, dark = previewPalette.dark)
 private val previewBackground =

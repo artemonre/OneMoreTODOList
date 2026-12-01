@@ -133,6 +133,9 @@ kotlin {
             implementation(libs.compose.materialIconsCore)
             implementation(libs.compose.materialIconsExtended)
             implementation(libs.reorderable)
+            // Builds a full Material color scheme from the user's custom seed color (Material's own
+            // color algorithm, ported to Multiplatform).
+            implementation(libs.materialKolor)
             implementation(libs.multiplatformSettings.noArg)
             implementation(libs.multiplatformSettings.coroutines)
             implementation(libs.multiplatformSettings.makeObservable)

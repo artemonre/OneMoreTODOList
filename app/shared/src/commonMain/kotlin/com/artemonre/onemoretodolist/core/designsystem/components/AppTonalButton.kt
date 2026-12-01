@@ -7,6 +7,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloTonalButton
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentTonalButton
 import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 
@@ -25,5 +26,6 @@ fun AppTonalButton(
         UiStyleOption.Material ->
             FilledTonalButton(onClick = onClick, modifier = modifier, contentPadding = contentPadding, content = content)
         UiStyleOption.Holo -> HoloTonalButton(onClick = onClick, modifier = modifier, contentPadding = contentPadding, content = content)
+        UiStyleOption.Parchment -> ParchmentTonalButton(onClick = onClick, modifier = modifier, contentPadding = contentPadding, content = content)
     }
 }

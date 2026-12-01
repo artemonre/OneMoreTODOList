@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.luminance
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.artemonre.onemoretodolist.core.theme.domain.ThemeConfig
@@ -28,7 +29,7 @@ fun AppTheme(
         ThemeMode.Light -> false
         ThemeMode.Dark -> true
     }
-    val palette = themeConfig.palette.toColorPalette()
+    val palette = remember(themeConfig.palette, themeConfig.customSeedColor) { themeConfig.toColorPalette() }
     val paletteColorScheme = if (useDarkTheme) palette.dark else palette.light
     // Falls back to the palette scheme if dynamic color isn't actually available (unsupported
     // platform/OS version) even though the preference is set - e.g. after downgrading Android, or
@@ -41,6 +42,7 @@ fun AppTheme(
         LocalActionPlacement provides themeConfig.actionPlacement,
         LocalUiStyle provides themeConfig.uiStyle,
         LocalColorPalette provides themeConfig.palette.takeIf { dynamicScheme == null },
+        LocalColorPaletteColors provides palette.takeIf { dynamicScheme == null },
         LocalAccentSwatches provides if (useDarkTheme) DarkAccentSwatches else LightAccentSwatches
     ) {
         MaterialTheme(

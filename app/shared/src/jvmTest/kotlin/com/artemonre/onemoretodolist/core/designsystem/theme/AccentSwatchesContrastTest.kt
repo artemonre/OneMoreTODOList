@@ -28,7 +28,7 @@ class AccentSwatchesContrastTest {
     @Test
     fun `every swatch stands out from every palette's cards`() {
         val failures = ColorPaletteOption.entries.flatMap { option ->
-            val palette = option.toColorPalette()
+            val palette = option.toColorPalette(customSeedColor = null)
             listOf("light" to palette.light, "dark" to palette.dark).flatMap { (mode, scheme) ->
                 val swatches = if (mode == "light") LightAccentSwatches else DarkAccentSwatches
                 swatches.slots.mapIndexedNotNull { index, swatch ->

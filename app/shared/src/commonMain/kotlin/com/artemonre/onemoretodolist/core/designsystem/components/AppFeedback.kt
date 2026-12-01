@@ -14,8 +14,8 @@ import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 @Composable
 fun AppSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
     when (LocalUiStyle.current) {
-        // No Holo snackbar yet - fall back to Material.
-        UiStyleOption.Material, UiStyleOption.Holo -> SnackbarHost(hostState = hostState, modifier = modifier)
+        // No Holo or Parchment snackbar yet - fall back to Material.
+        UiStyleOption.Material, UiStyleOption.Holo, UiStyleOption.Parchment -> SnackbarHost(hostState = hostState, modifier = modifier)
     }
 }
 
@@ -23,7 +23,7 @@ fun AppSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier)
 @Composable
 fun AppLinearProgressIndicator(modifier: Modifier = Modifier) {
     when (LocalUiStyle.current) {
-        // No Holo progress bar yet - fall back to Material.
-        UiStyleOption.Material, UiStyleOption.Holo -> LinearProgressIndicator(modifier = modifier)
+        // No Holo or Parchment progress bar yet - fall back to Material.
+        UiStyleOption.Material, UiStyleOption.Holo, UiStyleOption.Parchment -> LinearProgressIndicator(modifier = modifier)
     }
 }

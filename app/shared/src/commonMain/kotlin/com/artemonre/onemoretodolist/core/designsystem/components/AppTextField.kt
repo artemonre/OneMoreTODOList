@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloTextField
 import com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialOutlinedTextField
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentTextField
 import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 
@@ -33,6 +34,9 @@ fun AppTextField(
             state, modifier, readOnly, label, placeholder, trailingIcon, keyboardOptions, onKeyboardAction, lineLimits, compact
         )
         UiStyleOption.Holo -> HoloTextField(
+            state, modifier, readOnly, label, placeholder, trailingIcon, keyboardOptions, onKeyboardAction, lineLimits, compact
+        )
+        UiStyleOption.Parchment -> ParchmentTextField(
             state, modifier, readOnly, label, placeholder, trailingIcon, keyboardOptions, onKeyboardAction, lineLimits, compact
         )
     }
