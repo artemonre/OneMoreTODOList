@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -437,51 +438,90 @@ internal fun ParchmentScrollRoll() {
             .height(ParchmentDefaults.ScrollRollHeight)
             .clearAndSetSemantics { }
             .drawBehind {
-                val capWidth = ParchmentDefaults.ScrollRollCapWidth.toPx()
-                val stroke = ParchmentDefaults.HairlineWidth.toPx()
-                // The cylinder: paper, rounded by light and shade, within its rounded ends - the
-                // sheet's own paper shows beside them.
-                val ends = CornerRadius(capWidth / 2, size.height / 2)
-                drawRoundRect(paper, cornerRadius = ends)
-                drawRoundRect(
-                    Brush.verticalGradient(
-                        0f to shade.copy(alpha = ParchmentDefaults.SCROLL_SHADE_ALPHA),
-                        0.3f to highlight,
-                        0.6f to Color.Transparent,
-                        1f to shade.copy(alpha = ParchmentDefaults.SCROLL_SHADE_ALPHA)
-                    ),
-                    cornerRadius = ends
+                // Its spiral end at the sheet's end side: the right, or the left in RTL.
+                drawScrollRoll(
+                    length = size.width,
+                    thickness = size.height,
+                    spiralAtStart = layoutDirection == LayoutDirection.Rtl,
+                    paper = paper,
+                    shade = shade,
+                    highlight = highlight,
+                    curl = curl
                 )
-                // The end one seen end-on: a shaded face with the paper wound into a spiral, from
-                // its loose end on the outside in toward the middle.
-                val capTopLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) 0f else size.width - capWidth, 0f)
-                val capSize = Size(capWidth, size.height)
-                drawOval(paper, capTopLeft, capSize)
-                drawOval(shade.copy(alpha = ParchmentDefaults.SCROLL_CAP_ALPHA), capTopLeft, capSize)
-                val center = capTopLeft + Offset(capWidth / 2, size.height / 2)
-                val radiusX = capWidth / 2 - stroke / 2
-                val radiusY = size.height / 2 - stroke / 2
-                val turns = ParchmentDefaults.SCROLL_CURL_TURNS
-                // The way the end face points: right, or left in RTL - mirroring the spiral.
-                val outward = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
-                // The spiral's loose end: this far round from the top, toward the outer side.
-                val looseEnd = -PI.toFloat() / 2 + outward * ParchmentDefaults.SCROLL_CURL_LOOSE_END_DEGREES * PI.toFloat() / 180
-                val steps = turns * ParchmentDefaults.SCROLL_CURL_STEPS_PER_TURN
-                val spiral = Path()
-                for (step in 0..steps) {
-                    val progress = step.toFloat() / steps
-                    // Archimedean: the radius shrinks evenly with every turn, down to the core.
-                    val radius = 1f - progress * (1f - ParchmentDefaults.SCROLL_CURL_CORE)
-                    // Winding from its loose end - on the outer side, up near the top, where the
-                    // transparent corner beside it ends - over the top and on inward.
-                    val angle = looseEnd - outward * progress * turns * 2 * PI.toFloat()
-                    val x = center.x + radiusX * radius * cos(angle)
-                    val y = center.y + radiusY * radius * sin(angle)
-                    if (step == 0) spiral.moveTo(x, y) else spiral.lineTo(x, y)
-                }
-                drawPath(spiral, curl, style = Stroke(width = stroke))
             }
     )
+}
+
+/**
+ * Parchment's rolled-up paper, as drawn by [ParchmentScrollRoll] and a swiped list row (see
+ * parchmentRollReveal): a cylinder lying along x from the origin, [length] long and [thickness]
+ * thick, in [paper] - rounded at both ends, shaded along its two long sides, lit ([highlight]) just
+ * past the first - with one end seen end-on, a shaded face showing the paper wound into a spiral
+ * in [curl]: the end at x = 0 when [spiralAtStart], else the one at [length]. With
+ * [backEndOutside], the other end - only the back of the paper seen there - runs straight to its
+ * edge of the bounds and rounds off just past it, by half the end's width, instead of within them.
+ * Callers place and turn it; its ends keep the sheet roll's proportions at any [thickness].
+ */
+internal fun DrawScope.drawScrollRoll(
+    length: Float,
+    thickness: Float,
+    spiralAtStart: Boolean,
+    paper: Color,
+    shade: Color,
+    highlight: Color,
+    curl: Color,
+    backEndOutside: Boolean = false
+) {
+    val capWidth = thickness * (ParchmentDefaults.ScrollRollCapWidth / ParchmentDefaults.ScrollRollHeight)
+    val stroke = ParchmentDefaults.HairlineWidth.toPx()
+    // The cylinder: paper, rounded by light and shade, within its rounded ends - whatever is
+    // behind it shows beside them.
+    val backOverhang = if (backEndOutside) capWidth / 2 else 0f
+    val rollTopLeft = Offset(if (spiralAtStart) 0f else -backOverhang, 0f)
+    val rollSize = Size(length + backOverhang, thickness)
+    val ends = CornerRadius(capWidth / 2, thickness / 2)
+    drawRoundRect(paper, rollTopLeft, rollSize, ends)
+    drawRoundRect(
+        Brush.verticalGradient(
+            0f to shade.copy(alpha = ParchmentDefaults.SCROLL_SHADE_ALPHA),
+            0.3f to highlight,
+            0.6f to Color.Transparent,
+            1f to shade.copy(alpha = ParchmentDefaults.SCROLL_SHADE_ALPHA),
+            startY = 0f,
+            endY = thickness
+        ),
+        rollTopLeft,
+        rollSize,
+        ends
+    )
+    // The end seen end-on: a shaded face with the paper wound into a spiral, from its loose end on
+    // the outside in toward the middle.
+    val capTopLeft = Offset(if (spiralAtStart) 0f else length - capWidth, 0f)
+    val capSize = Size(capWidth, thickness)
+    drawOval(paper, capTopLeft, capSize)
+    drawOval(shade.copy(alpha = ParchmentDefaults.SCROLL_CAP_ALPHA), capTopLeft, capSize)
+    val center = capTopLeft + Offset(capWidth / 2, thickness / 2)
+    val radiusX = (capWidth / 2 - stroke / 2).coerceAtLeast(0f)
+    val radiusY = (thickness / 2 - stroke / 2).coerceAtLeast(0f)
+    val turns = ParchmentDefaults.SCROLL_CURL_TURNS
+    // The way the end face points: toward its own end of the roll - mirroring the spiral.
+    val outward = if (spiralAtStart) -1f else 1f
+    // The spiral's loose end: this far round from the top, toward the outer side.
+    val looseEnd = -PI.toFloat() / 2 + outward * ParchmentDefaults.SCROLL_CURL_LOOSE_END_DEGREES * PI.toFloat() / 180
+    val steps = turns * ParchmentDefaults.SCROLL_CURL_STEPS_PER_TURN
+    val spiral = Path()
+    for (step in 0..steps) {
+        val progress = step.toFloat() / steps
+        // Archimedean: the radius shrinks evenly with every turn, down to the core.
+        val radius = 1f - progress * (1f - ParchmentDefaults.SCROLL_CURL_CORE)
+        // Winding from its loose end - on the outer side, up near the top, where the transparent
+        // corner beside it ends - over the top and on inward.
+        val angle = looseEnd - outward * progress * turns * 2 * PI.toFloat()
+        val x = center.x + radiusX * radius * cos(angle)
+        val y = center.y + radiusY * radius * sin(angle)
+        if (step == 0) spiral.moveTo(x, y) else spiral.lineTo(x, y)
+    }
+    drawPath(spiral, curl, style = Stroke(width = stroke))
 }
 
 /**

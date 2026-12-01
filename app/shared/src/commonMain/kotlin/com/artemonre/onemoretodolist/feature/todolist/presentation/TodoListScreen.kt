@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -71,7 +70,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.artemonre.onemoretodolist.analytics.ShareMethod
@@ -101,7 +99,6 @@ import com.artemonre.onemoretodolist.feature.todolist.domain.TodoStatus
 import com.artemonre.onemoretodolist.rememberNativeShareLauncher
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -151,6 +148,8 @@ import com.artemonre.onemoretodolist.core.designsystem.components.AppDropdownMen
 import com.artemonre.onemoretodolist.core.designsystem.components.AppIconButton
 import com.artemonre.onemoretodolist.core.designsystem.components.AppListItemDivider
 import com.artemonre.onemoretodolist.core.designsystem.components.appListItemCardInset
+import com.artemonre.onemoretodolist.core.designsystem.components.appSwipeActionsAboveCard
+import com.artemonre.onemoretodolist.core.designsystem.components.appSwipeReveal
 import com.artemonre.onemoretodolist.core.designsystem.components.AppSnackbarHost
 
 private const val SCROLL_TO_TOP_THRESHOLD = 10
@@ -849,10 +848,18 @@ private fun SwipeableTodoRow(
     }
 
     val cardInset = appListItemCardInset()
-    Box(modifier = modifier.fillMaxSize()) {
+    // Only while they show: a closed row's actions sit just where a left swipe starts, and on top
+    // they'd catch it before the card could. A gesture keeps going to the card once it's begun,
+    // so moving them up mid-swipe doesn't cut it short.
+    val actionsRevealed by remember(swipeState) {
+        derivedStateOf { swipeState.offset.let { !it.isNaN() && it != 0f } }
+    }
+    val actionsAboveCard = appSwipeActionsAboveCard() && actionsRevealed
+    val actionsBackground = MaterialTheme.colorScheme.surfaceVariant
+    val swipeActions: @Composable () -> Unit = {
         Row(
             modifier = Modifier
-                .matchParentSize()
+                .fillMaxSize()
                 // Only the strip the card has slid off shows - a style whose card has no background
                 // (Parchment) would otherwise show the actions through it. Opaque cards cover the
                 // rest anyway.
@@ -865,7 +872,7 @@ private fun SwipeableTodoRow(
                     }
                 }
                 .padding(horizontal = cardInset)
-                .background(MaterialTheme.colorScheme.surfaceVariant, appListItemCardShape())
+                .background(actionsBackground, appListItemCardShape())
                 // Hidden under the card until swiped open - TalkBack would otherwise stop on them
                 // with no word of which todo they belong to. The card's own actions cover them.
                 .then(
@@ -891,6 +898,11 @@ private fun SwipeableTodoRow(
                 )
             }
         }
+    }
+    Box(modifier = modifier.fillMaxSize()) {
+        // Under the card, which slides off them - or, once uncovered, above it in styles whose
+        // card stays put (see appSwipeActionsAboveCard), sized to the card either way.
+        if (!actionsAboveCard) Box(Modifier.matchParentSize()) { swipeActions() }
 
         TodoItemCard(
             text = item.text,
@@ -919,13 +931,15 @@ private fun SwipeableTodoRow(
             ) + moveActions,
             modifier = Modifier
                 .padding(horizontal = cardInset)
-                .offset { IntOffset(x = swipeState.requireOffset().roundToInt(), y = 0) }
+                .appSwipeReveal(revealedColor = actionsBackground) { swipeState.requireOffset() }
                 .anchoredDraggable(
                     state = swipeState,
                     orientation = Orientation.Horizontal,
                     enabled = swipeEnabled
                 )
         )
+
+        if (actionsAboveCard) Box(Modifier.matchParentSize()) { swipeActions() }
     }
 }
 
