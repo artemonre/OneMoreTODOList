@@ -278,7 +278,7 @@ private fun HoloSettingsControlsPreviewContent(mode: ThemeMode) {
                 HoloSectionTitle(title = "Theme", number = 1)
                 HoloSegmentedControl(listOf("System", "Light", "Dark"), "System", {}, { it }, Modifier.fillMaxWidth())
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Archive completed todos", modifier = Modifier.weight(1f))
+                    Text("Delete completed todos", modifier = Modifier.weight(1f))
                     HoloSwitch(checked = true, onCheckedChange = {})
                 }
                 Text("When off, completing a todo deletes it.", style = holoSupportingTextStyle())

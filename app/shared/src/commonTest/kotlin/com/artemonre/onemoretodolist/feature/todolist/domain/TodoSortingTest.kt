@@ -36,6 +36,19 @@ class TodoSortingTest {
     }
 
     @Test
+    fun `DateNewestFirst sort keeps prioritized todos first, then goes newest to oldest`() {
+        val older = todoItem(id = "older", creationDate = LocalDate(2026, 1, 1), sortOrder = 0)
+        val sameDayEarlier = todoItem(id = "sameDayEarlier", creationDate = LocalDate(2026, 1, 2), sortOrder = 1, createdAtMillis = 1_000)
+        val sameDayLater = todoItem(id = "sameDayLater", creationDate = LocalDate(2026, 1, 2), sortOrder = 2, createdAtMillis = 2_000)
+        val prioritized = todoItem(id = "prioritized", creationDate = LocalDate(2025, 1, 1), sortOrder = 3)
+            .copy(priorityOrder = 0.0)
+
+        val sorted = listOf(older, prioritized, sameDayEarlier, sameDayLater).sortedByOption(TodoSortOption.DateNewestFirst)
+
+        assertEquals(listOf("prioritized", "sameDayLater", "sameDayEarlier", "older"), sorted.map { it.id })
+    }
+
+    @Test
     fun `legacyCreatedAt keeps the old same-day sortOrder order`() {
         val today = LocalDate(2026, 1, 1)
 

@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.artemonre.onemoretodolist.core.designsystem.components.material.MaterialBottomSheet
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloBottomSheet
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentBottomSheet
 import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 
@@ -28,5 +29,6 @@ fun AppBottomSheet(
     when (LocalUiStyle.current) {
         UiStyleOption.Material -> MaterialBottomSheet(onDismissRequest, modifier, showDragHandle, onExpanded, topDecoration, topDecorationOverhang, content)
         UiStyleOption.Holo -> HoloBottomSheet(onDismissRequest, modifier, showDragHandle, onExpanded, topDecoration, topDecorationOverhang, content)
+        UiStyleOption.Parchment -> ParchmentBottomSheet(onDismissRequest, modifier, showDragHandle, onExpanded, topDecoration, topDecorationOverhang, content)
     }
 }

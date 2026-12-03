@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.artemonre.onemoretodolist.core.designsystem.components.holo.HoloStatsCard
 import com.artemonre.onemoretodolist.core.designsystem.theme.AppSpacing
+import com.artemonre.onemoretodolist.core.designsystem.components.parchment.ParchmentStatsCard
 import com.artemonre.onemoretodolist.core.designsystem.theme.LocalUiStyle
 import com.artemonre.onemoretodolist.core.theme.domain.UiStyleOption
 import onemoretodolist.app.shared.generated.resources.Res
@@ -27,7 +28,7 @@ data class AppStat(val label: String, val value: Int)
 
 /**
  * A card with a [title] heading and a row of [stats]. Material shows each stat as one
- * line ("Today 3"); Holo shows tiles with the label above a big number.
+ * line ("Today 3"); Holo shows tiles and Parchment ruled columns, the label above a big number.
  */
 @Composable
 fun AppStatsCard(
@@ -38,6 +39,7 @@ fun AppStatsCard(
     when (LocalUiStyle.current) {
         UiStyleOption.Material -> InlineStatsCard(title, stats, modifier)
         UiStyleOption.Holo -> HoloStatsCard(title, stats, modifier)
+        UiStyleOption.Parchment -> ParchmentStatsCard(title, stats, modifier)
     }
 }
 

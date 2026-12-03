@@ -24,6 +24,7 @@ private const val KEY_FONT = "theme_font"
 private const val KEY_BACKGROUND = "theme_background"
 private const val KEY_ACTION_PLACEMENT = "theme_action_placement"
 private const val KEY_UI_STYLE = "theme_ui_style"
+private const val KEY_CUSTOM_SEED_COLOR = "theme_custom_seed_color"
 
 @OptIn(ExperimentalSettingsApi::class)
 class SettingsThemeRepository(
@@ -41,7 +42,9 @@ class SettingsThemeRepository(
         settings.getStringFlow(KEY_FONT, FontOption.Default.name),
         settings.getStringFlow(KEY_BACKGROUND, BackgroundOption.Solid.name),
         settings.getStringFlow(KEY_ACTION_PLACEMENT, ActionPlacement.End.name),
-        settings.getStringFlow(KEY_UI_STYLE, UiStyleOption.Material.name)
+        settings.getStringFlow(KEY_UI_STYLE, UiStyleOption.Material.name),
+        // ARGB as a decimal string, empty while no seed has been picked.
+        settings.getStringFlow(KEY_CUSTOM_SEED_COLOR, "")
     ) { values ->
         ThemeConfig(
             mode = values[0].toEnumOrDefault(ThemeMode.System),
@@ -51,7 +54,8 @@ class SettingsThemeRepository(
             font = values[4].toEnumOrDefault(FontOption.Default),
             background = values[5].toEnumOrDefault(BackgroundOption.Solid),
             actionPlacement = values[6].toEnumOrDefault(ActionPlacement.End),
-            uiStyle = values[7].toEnumOrDefault(UiStyleOption.Material)
+            uiStyle = values[7].toEnumOrDefault(UiStyleOption.Material),
+            customSeedColor = values[8].toIntOrNull()
         )
     }
 
@@ -65,6 +69,7 @@ class SettingsThemeRepository(
         settings.putString(KEY_BACKGROUND, next.background.name)
         settings.putString(KEY_ACTION_PLACEMENT, next.actionPlacement.name)
         settings.putString(KEY_UI_STYLE, next.uiStyle.name)
+        settings.putString(KEY_CUSTOM_SEED_COLOR, next.customSeedColor?.toString().orEmpty())
     }
 }
 

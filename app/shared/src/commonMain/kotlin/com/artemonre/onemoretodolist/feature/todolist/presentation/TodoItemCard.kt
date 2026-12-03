@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.tooling.preview.Preview
 import com.artemonre.onemoretodolist.core.designsystem.components.AppListItemCard
 import com.artemonre.onemoretodolist.core.designsystem.components.AppListItemCardContentPadding
+import com.artemonre.onemoretodolist.core.designsystem.components.appListItemCardHorizontalContentPadding
 import com.artemonre.onemoretodolist.core.designsystem.components.CloudSegment
 import com.artemonre.onemoretodolist.core.designsystem.components.cloudTexture
 import com.artemonre.onemoretodolist.core.designsystem.theme.AppSpacing
@@ -63,7 +64,8 @@ fun TodoItemCard(
                         Modifier.cloudTexture(
                             cloudSegment = cloudSegment,
                             color = MaterialTheme.colorScheme.background,
-                            bleed = AppListItemCardContentPadding
+                            bleed = AppListItemCardContentPadding,
+                            horizontalBleed = appListItemCardHorizontalContentPadding()
                         )
                     } else {
                         Modifier

@@ -37,9 +37,9 @@ val ONBOARDING_TODOS = listOf(
     ),
     TodoItem(
         id = "onboarding-3",
-        text = "Third todo item. If prioritized (Put to top) it goes to the top of the list",
+        text = "Third todo item. If you check “Make it prioritized”, it goes to the start of the list",
         status = TodoStatus.Active,
-        // Prioritized, so it also leads Manual sort - matching what AddTodo does for "Put to top".
+        // Prioritized, so it also leads Manual sort - matching what AddTodo does for "Make it prioritized".
         sortOrder = -1,
         creationDate = onboardingDate(2),
         lastEditDate = onboardingDate(2),

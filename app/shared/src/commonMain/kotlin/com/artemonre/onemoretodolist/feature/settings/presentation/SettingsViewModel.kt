@@ -7,7 +7,9 @@ import com.artemonre.onemoretodolist.analytics.AnalyticsEvents
 import com.artemonre.onemoretodolist.analytics.NoOpAnalytics
 import com.artemonre.onemoretodolist.appVersionName
 import com.artemonre.onemoretodolist.core.domain.Result
+import com.artemonre.onemoretodolist.core.theme.domain.ColorPaletteOption
 import com.artemonre.onemoretodolist.core.theme.domain.ThemeRepository
+import com.artemonre.onemoretodolist.core.theme.domain.updateCustomSeedColor
 import com.artemonre.onemoretodolist.core.theme.domain.updateFont
 import com.artemonre.onemoretodolist.core.theme.domain.updateMode
 import com.artemonre.onemoretodolist.core.theme.domain.updatePalette
@@ -72,6 +74,7 @@ class SettingsViewModel(
             themeMode = theme.mode,
             palette = theme.palette,
             useDynamicColor = theme.useDynamicColor,
+            customSeedColor = theme.customSeedColor,
             font = theme.font,
             uiStyle = theme.uiStyle,
             archiveCompletedTodos = archive,
@@ -95,6 +98,12 @@ class SettingsViewModel(
                 captureSettingChanged(section = "Palette", option = action.palette.name)
                 viewModelScope.launch {
                     themeRepository.updatePalette(action.palette)
+                }
+            }
+            is SettingsAction.OnCustomSeedColorSelected -> {
+                captureSettingChanged(section = "Palette", option = ColorPaletteOption.Custom.name)
+                viewModelScope.launch {
+                    themeRepository.updateCustomSeedColor(action.seedColor)
                 }
             }
             is SettingsAction.OnUseDynamicColorChanged -> {

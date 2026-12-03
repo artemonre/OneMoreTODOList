@@ -10,6 +10,8 @@ data class SettingsState(
     val themeMode: ThemeMode = ThemeMode.System,
     val palette: ColorPaletteOption = ColorPaletteOption.Default,
     val useDynamicColor: Boolean = false,
+    // ARGB, null until a seed is picked - see ThemeConfig.customSeedColor.
+    val customSeedColor: Int? = null,
     val font: FontOption = FontOption.Default,
     val uiStyle: UiStyleOption = UiStyleOption.Material,
     val archiveCompletedTodos: Boolean = true,

@@ -3,6 +3,7 @@ package com.artemonre.onemoretodolist.widget
 import android.content.Context
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.LocalSize
@@ -94,7 +95,7 @@ class TodoWidget : GlanceAppWidget(), KoinComponent {
             // (Android 12+), the selected palette otherwise. The system resolves the dynamic colors
             // itself, so the widget re-tints on a wallpaper change without the app doing anything.
             val useDynamicColor = theme.useDynamicColor && isDynamicColorSupported()
-            val palette = theme.palette.toColorPalette()
+            val palette = remember(theme.palette, theme.customSeedColor) { theme.toColorPalette() }
             val colors: ColorProviders = if (useDynamicColor) {
                 DynamicThemeColorProviders
             } else {

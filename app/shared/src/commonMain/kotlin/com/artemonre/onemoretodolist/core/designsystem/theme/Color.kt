@@ -314,3 +314,96 @@ val MaterialPaletteYellowDarkColorScheme = darkColorScheme(
     surfaceContainerHigh = Color(0xFF353229),
     surfaceContainerHighest = Color(0xFF413D34)
 )
+
+// Parchment: the "gallnut palette" of the Parchment & Scriptorium design sheet - sepia ink on
+// parchment, rubric crimson for sections and seals, illuminated gold for accents, tooled walnut
+// for the night. The sheet's tokens are used as they are where a role matches one (noted below);
+// the rest are tints and shades of those same hues.
+val ParchmentLightColorScheme = lightColorScheme(
+    // Rubric Crimson.
+    primary = Color(0xFF8B251E),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFFFDAD4),
+    onPrimaryContainer = Color(0xFF410001),
+    // The dark scheme's primary, as Material defines inversePrimary.
+    inversePrimary = Color(0xFFFFB4A8),
+    secondary = Color(0xFF6B5A45),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFE2D5B0),
+    // Gallnut Sepia.
+    onSecondaryContainer = Color(0xFF231810),
+    tertiary = Color(0xFF7A5A12),
+    onTertiary = Color(0xFFFFFFFF),
+    // Illuminated Gold.
+    tertiaryContainer = Color(0xFFC69C4D),
+    onTertiaryContainer = Color(0xFF231810),
+    // Vellum Wash - the page.
+    background = Color(0xFFEDE5CC),
+    onBackground = Color(0xFF231810),
+    // Parchment Light - the writing surface.
+    surface = Color(0xFFFDF9EE),
+    onSurface = Color(0xFF231810),
+    surfaceVariant = Color(0xFFE6DCC2),
+    onSurfaceVariant = Color(0xFF5C4D3C),
+    outline = Color(0xFF8C7B62),
+    outlineVariant = Color(0xFFD5C7A8),
+    scrim = Color(0xFF000000),
+    // Tooled Walnut.
+    inverseSurface = Color(0xFF1A120B),
+    inverseOnSurface = Color(0xFFF3ECD9),
+    surfaceDim = Color(0xFFE3DAC2),
+    surfaceBright = Color(0xFFFDF9EE),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFAF5E8),
+    surfaceContainer = Color(0xFFF6F0E0),
+    surfaceContainerHigh = Color(0xFFF1E9D6),
+    surfaceContainerHighest = Color(0xFFEBE2CC),
+    error = Color(0xFFBA1A1A),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002)
+)
+
+val ParchmentDarkColorScheme = darkColorScheme(
+    primary = Color(0xFFFFB4A8),
+    onPrimary = Color(0xFF5F0F0A),
+    // Rubric Crimson - the wax seal stays crimson at night.
+    primaryContainer = Color(0xFF8B251E),
+    onPrimaryContainer = Color(0xFFFFDAD4),
+    // The light scheme's primary, as Material defines inversePrimary.
+    inversePrimary = Color(0xFF8B251E),
+    secondary = Color(0xFFD8C4A6),
+    onSecondary = Color(0xFF3B2E1E),
+    secondaryContainer = Color(0xFF52432F),
+    onSecondaryContainer = Color(0xFFF2E0C2),
+    // Illuminated Gold.
+    tertiary = Color(0xFFC69C4D),
+    onTertiary = Color(0xFF231810),
+    tertiaryContainer = Color(0xFF5C4300),
+    onTertiaryContainer = Color(0xFFFFDF9E),
+    // Tooled Walnut - the page.
+    background = Color(0xFF1A120B),
+    // Vellum Wash - the ink, at night.
+    onBackground = Color(0xFFEDE5CC),
+    // Gallnut Sepia - the writing surface.
+    surface = Color(0xFF231810),
+    onSurface = Color(0xFFEDE5CC),
+    surfaceVariant = Color(0xFF4A3D30),
+    onSurfaceVariant = Color(0xFFD4C6A6),
+    outline = Color(0xFF9C8A70),
+    outlineVariant = Color(0xFF4A3D30),
+    scrim = Color(0xFF000000),
+    inverseSurface = Color(0xFFEDE5CC),
+    inverseOnSurface = Color(0xFF231810),
+    surfaceDim = Color(0xFF1A120B),
+    surfaceBright = Color(0xFF42362A),
+    surfaceContainerLowest = Color(0xFF140D07),
+    surfaceContainerLow = Color(0xFF20160E),
+    surfaceContainer = Color(0xFF261B12),
+    surfaceContainerHigh = Color(0xFF31251A),
+    surfaceContainerHighest = Color(0xFF3C2F23),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6)
+)
