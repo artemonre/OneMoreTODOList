@@ -1,5 +1,4 @@
-- Try a whole new look: choose Holo in Settings → UI Style
-- Our mascot now looks out at you from the new app icon, eager to help
-- Closed the add form by accident? What you typed is still there
-- Clearer error messages help you find out what went wrong
-- Better TalkBack support
+- Try another whole new look: choose Parchment in Settings → UI Style, and your todo list turns into a real old ledger
+- Make your own palette: pick any color, and we'll build the palette from it
+- Sort by date with your newest todos on top
+- We changed a few confusing labels to clearer ones
